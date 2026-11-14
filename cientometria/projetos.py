@@ -41,7 +41,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import bibliometria, diagnostico, graficos, manifesto as M, relatorios, robustez
+from . import bibliometria, diagnostico, figuras_capitulo, graficos, manifesto as M, relatorios, robustez
 from .config import Config
 from .entrada import normalizar_estendido
 from .ingestao import carregar_fontes, sha256_arquivo, validar_conteudo, FORMATOS, ArquivoInvalido
@@ -368,12 +368,17 @@ class Projeto:
     # ---------------- execuções ----------------
     def executar(self, cfg: Config, ids: list | None = None, rotulo: str = "", observacoes: str = "",
                  bibliometria_: bool = True, graficos_: bool = True, relatorios_: bool = True,
-                 n_sensibilidade: int = 2000, revisao_duplicatas: bool = True) -> dict:
+                 n_sensibilidade: int = 2000, revisao_duplicatas: bool = True,
+                 normalizar_palavras_chave: bool = False) -> dict:
+        """normalizar_palavras_chave: opção das ANÁLISES bibliométricas (coocorrência), desligada por
+        padrão. Fica em manifesto['opcoes_analise'], fora de 'parametros' (não muda a impressão
+        digital da execução nem a triagem)."""
         n_sensibilidade = max(0, min(int(n_sensibilidade), MAX_SENSIBILIDADE))
         bases, fontes = self.carregar(cfg, ids)
         res = executar_pipeline(bases, cfg)
         man = M.gerar(res, fontes, rotulo=str(rotulo)[:200], observacoes=str(observacoes)[:5000])
         man["arquivos_projeto"] = [a["id"] for a in self._selecionar(ids)]
+        man["opcoes_analise"] = {"normalizacao_palavras_chave": bool(normalizar_palavras_chave)}
         nome_final = f"{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}_{man['id']}"
         execs = self.pasta / "execucoes"
         pasta = execs / f".em_andamento_{man['id']}"
@@ -414,12 +419,23 @@ class Projeto:
         res.consolidado[cols].to_csv(pasta / "consolidado.csv", index=False)
         biblio, imagens = {}, []
         if bibliometria_:
-            biblio = bibliometria.analisar(self._estendido(bases, res), bruto=res.bruto)
+            norm = bool(man.get("opcoes_analise", {}).get("normalizacao_palavras_chave"))
+            biblio = bibliometria.analisar(self._estendido(bases, res), bruto=res.bruto,
+                                           normalizar_palavras_chave=norm)
             (pasta / "bibliometria").mkdir()
             for k, v in biblio.items():
                 v.to_csv(pasta / "bibliometria" / f"{k}.csv", index=False)
+            comp = biblio.get("coocorrencia_normalizacao")
+            if comp is not None and len(comp):
+                man["opcoes_analise"]["agrupamentos_palavras_chave"] = dict(zip(comp["cenario"], comp["agrupamentos"]))
         if graficos_:
             imagens = graficos.gerar_todos(res, biblio, pasta / "graficos")
+            if biblio:
+                nota = ("Palavras-chave com normalização de variantes (hífen/espaço, plural, siglas)."
+                        if man.get("opcoes_analise", {}).get("normalizacao_palavras_chave") else "")
+                cap = figuras_capitulo.gerar(biblio, pasta / "relatorios" / "figuras_capitulo", nota_normalizacao=nota)
+                imagens = imagens + [a for a in cap["arquivos"] if a.suffix == ".png"]
+                biblio = {**biblio, **cap["tabelas"]}
         if relatorios_:
             relatorios.exportar(res, man, biblio, pasta / "relatorios", imagens=imagens, diagnosticos=diag)
 

@@ -39,6 +39,11 @@
 
 ## Funcionalidades
 
+- [x] Figuras/tabelas no formato do capítulo e normalização opcional de palavras-chave (`docs/FIGURAS_CAPITULO.md`).
+- [ ] Ordem determinística das arestas antes do Louvain (achado 13): decidir com a autora, pois muda os agrupamentos
+      já relatados.
+- [ ] Ler autores da Lens (`Author/s`) e harmonizar nomes entre bases antes de interpretar coautoria.
+
 - [ ] Gravar decisões da revisão de duplicatas pela interface (hoje: CSV com coluna `decisao`).
 - [ ] Sankey base × versão da busca (existia no R com networkD3).
 - [ ] Co-citação/acoplamento exigem referências: documentar quais exportações as trazem (Scopus CSV "References",

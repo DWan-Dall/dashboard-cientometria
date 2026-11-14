@@ -127,6 +127,16 @@ Cada execução cria `projetos/<projeto>/execucoes/<data>_<id>/` com `manifesto.
 `consolidado.csv`, `diagnosticos/` (campos ausentes, limitações, duplicatas para revisão), `bibliometria/`,
 `graficos/` (PNG 300 dpi) e `relatorios/` (CSV, XLSX, PDF, relatório metodológico em Markdown, parâmetros).
 
+### Figuras e tabelas no formato do capítulo
+
+Cada execução com gráficos gera também `relatorios/figuras_capitulo/` (PNG 300 dpi, rótulos em português, rodapé
+"Fonte: Elaborado pelos autores."): evolução de Deep Learning, ML clássico e Ensemble desde 2018 (frequência e
+participação, sem o ano parcial) e mapa temático dos agrupamentos de palavras-chave, com as tabelas em CSV e no
+XLSX. Também saem a reconciliação das contagens de tecnologias por campo (`tecnologias_reconciliacao`) e a
+comparação de agrupamentos sem/com normalização de palavras-chave. A **normalização de variantes** (hífen/espaço,
+plural, siglas) é opcional e **desligada por padrão** (`--normalizar-palavras-chave`). Nada disso altera a triagem,
+o corpus, os estratos nem a versão do método. Detalhes: `docs/FIGURAS_CAPITULO.md`.
+
 ## Uso como biblioteca
 
 ```python

@@ -88,7 +88,8 @@ def despachar(acao: str, dados: dict) -> dict:
         cfg = config_de_parametros(dados.get("params"))
         r = p.executar(cfg, ids=dados.get("arquivos"), rotulo=dados.get("rotulo", ""),
                        observacoes=dados.get("observacoes", ""),
-                       n_sensibilidade=int((dados.get("params") or {}).get("n_sensibilidade", 2000)))
+                       n_sensibilidade=int((dados.get("params") or {}).get("n_sensibilidade", 2000)),
+                       normalizar_palavras_chave=(dados.get("params") or {}).get("normalizar_palavras_chave") is True)
         return _resultado_execucao(p, r["id"])
     if acao == "execucoes":
         return {"execucoes": p.execucoes()}
@@ -152,6 +153,8 @@ def principal_cli(argv=None):
     s.add_argument("--rotulo", default="")
     s.add_argument("--params", help="JSON com parâmetros (ver parametros.py)")
     s.add_argument("--n-sensibilidade", type=int, default=2000)
+    s.add_argument("--normalizar-palavras-chave", action="store_true",
+                   help="funde variantes de palavras-chave na coocorrência (não altera a triagem)")
     s = sub.add_parser("execucoes")
     s.add_argument("projeto")
     s = sub.add_parser("comparar")
@@ -180,7 +183,8 @@ def principal_cli(argv=None):
         params = json.loads(a.params) if a.params else {}
         params.setdefault("modo", a.modo)
         r = Projeto.abrir(a.projeto, a.raiz).executar(config_de_parametros(params), rotulo=a.rotulo,
-                                                      n_sensibilidade=a.n_sensibilidade)
+                                                      n_sensibilidade=a.n_sensibilidade,
+                                                      normalizar_palavras_chave=a.normalizar_palavras_chave)
         m = r["manifesto"]
         imp({"id": m["id"], "pasta": r["pasta"], "modo": m["modo"], "versao_metodo": m["versao_metodo"],
              "contagens": m["contagens"], "estratos": m["estratos"]})

@@ -174,6 +174,19 @@ desse documento são reproduzidos pelo código (achado 11), mas o texto descreve
 
 Para a dissertação, a descrição do método deve seguir METHODOLOGY.md §2 (o que o código faz), não o texto da V3.
 
+### Achado 13 — agrupamentos de palavras-chave dependem da ordem das arestas empatadas
+**Evidência (14/11/2026, mesmos 2.068 documentos, mesmo código de bibliometria):** as arestas e frequências de
+coocorrência da execução `052b2a400fc1` e de uma execução nova são **idênticas como conjuntos** (7.864 arestas,
+4.795 termos), mas em **ordem diferente**; o Louvain com semente 123 deu 8 agrupamentos de tamanhos
+175/172/98/77/70/10/10/2 sobre um arquivo e 214/126/116/91/42/10/10/5 sobre o outro. Na mesma máquina o resultado é
+estável (testado com 5 valores de `PYTHONHASHSEED`).
+
+**Causa provável (inferida):** a ordenação das arestas por peso (`sort_values`, não estável) deixa empates em ordem
+dependente da implementação/plataforma, e o Louvain é sensível à ordem de inserção dos nós. Não afeta a triagem.
+
+**Situação:** não corrigido, porque uma ordem determinística mudaria os agrupamentos já relatados — decisão da autora.
+Até lá, citar o mapa temático com o identificador da execução.
+
 ## 4. O que foi e o que não foi verificado
 
 | Verificação | Situação |

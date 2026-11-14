@@ -28,7 +28,7 @@ Navegador ──► index.php / triagem_rapida.php  (exibição)
  │ config/versao modos, receitas, versões do método                     │
  │ parametros    JSON da interface → Config (fonte única)               │
  │ diagnostico · robustez · validacao · auditoria                       │
- │ bibliometria · graficos · relatorios                                 │
+ │ bibliometria · graficos · relatorios · figuras_capitulo             │
  │ manifesto     manifesto de reprodução e comparação                   │
  │ projetos      projetos, arquivos imutáveis, execuções, histórico     │
  │ saida · api   contratos JSON                                         │
