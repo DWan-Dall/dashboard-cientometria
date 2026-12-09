@@ -28,6 +28,7 @@ import pandas as pd
 from .config import Config
 from .parametros import config_de_parametros
 from .projetos import Projeto
+from .versao import APP_NOME
 
 
 def _tabela(df: pd.DataFrame, limite=200):
@@ -153,7 +154,7 @@ def principal_api(argv):
 
 
 def principal_cli(argv=None):
-    ap = argparse.ArgumentParser(prog="cientometria", description="Plataforma de cientometria reproduzível")
+    ap = argparse.ArgumentParser(prog="cientometria", description=f"{APP_NOME}: plataforma de cientometria reproduzível")
     ap.add_argument("--raiz", help="pasta dos projetos (padrão: $CIENTOMETRIA_PROJETOS ou ./projetos)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("projeto-criar")

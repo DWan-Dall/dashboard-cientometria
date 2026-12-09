@@ -255,4 +255,14 @@ if (!defined('CIENTOMETRIA_SEGURANCA')) {
     @chmod($destino, 0600);
     return $destino;
   }
+  // Nome da ferramenta: lido de cientometria/versao.py (APP_NOME), o único lugar a mudar.
+  // Só leitura de uma constante de texto; se o arquivo mudar de formato, usa o nome padrão.
+  function seg_app_nome() {
+    static $nome = null;
+    if ($nome !== null) return $nome;
+    $nome = 'Cientometria';
+    $txt = @file_get_contents(__DIR__ . '/cientometria/versao.py');
+    if ($txt !== false && preg_match('/^APP_NOME\s*=\s*"([^"\\\r\n]{1,80})"/m', $txt, $m)) $nome = $m[1];
+    return $nome;
+  }
 }

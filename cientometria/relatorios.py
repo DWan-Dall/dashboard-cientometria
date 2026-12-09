@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from .versao import METODO_HISTORICO
+from .versao import APP_NOME, METODO_HISTORICO
 
 COLUNAS_EXPORTACAO = ["source_db", "bases_encontradas", "title", "year", "citations", "doi", "source",
                       "C_norm", "R_norm", "T_score", "A_score", "score_final_100", "fascia",
@@ -129,7 +129,7 @@ def _pdf(pasta: Path, manifesto: dict, md_texto: str, imagens: list) -> Path:
             pdf.savefig(fig)
             plt.close(fig)
         d = pdf.infodict()
-        d["Title"] = f"Cientometria — execução {manifesto['id']}"
+        d["Title"] = f"{APP_NOME} — execução {manifesto['id']}"
     return destino
 
 

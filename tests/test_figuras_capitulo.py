@@ -140,3 +140,26 @@ def test_reconciliacao_tecnologias_soma_camadas(pasta_dados):
         assert r.so_titulo <= r.titulo_resumo <= r.titulo_resumo_palavras_chave
         if r.tecnologia in tec:          # a última camada é exatamente a contagem do dashboard
             assert r.titulo_resumo_palavras_chave == tec[r.tecnologia]
+
+
+def test_fonte_das_figuras_usa_nome_e_versao_da_ferramenta(monkeypatch):
+    """O rodapé "Fonte" vem de versao.APP_NOME/APP_VERSAO: renomear a ferramenta em um só lugar
+    muda as figuras. Com o ID, a figura fica rastreável até a execução (AUDITORIA, achado 15)."""
+    from cientometria import versao
+    assert figuras_capitulo.fonte("abc123") == (
+        f"Fonte: Elaborado pelos autores com {versao.APP_NOME} {versao.APP_VERSAO}, execução abc123.")
+    monkeypatch.setattr(figuras_capitulo, "APP_NOME", "Outro Nome")
+    assert figuras_capitulo.fonte().startswith("Fonte: Elaborado pelos autores com Outro Nome ")
+
+
+def test_php_le_o_nome_da_ferramenta_de_versao_py():
+    import shutil
+    import subprocess
+    from cientometria import versao
+    php = shutil.which("php")
+    if not php:
+        pytest.skip("php ausente")
+    raiz = pathlib.Path(__file__).resolve().parents[1]
+    r = subprocess.run([php, "-r", 'require "seguranca.php"; echo seg_app_nome();'], cwd=raiz,
+                       capture_output=True, text=True, timeout=30)
+    assert r.stdout.strip().endswith(versao.APP_NOME)

@@ -478,7 +478,8 @@ class Projeto:
             if biblio:
                 nota = ("Palavras-chave com normalização de variantes (hífen/espaço, plural, siglas)."
                         if man.get("opcoes_analise", {}).get("normalizacao_palavras_chave") else "")
-                cap = figuras_capitulo.gerar(biblio, pasta / "relatorios" / "figuras_capitulo", nota_normalizacao=nota)
+                cap = figuras_capitulo.gerar(biblio, pasta / "relatorios" / "figuras_capitulo", nota_normalizacao=nota,
+                                             execucao=man["id"])
                 imagens = imagens + [a for a in cap["arquivos"] if a.suffix == ".png"]
                 biblio = {**biblio, **cap["tabelas"]}
         if relatorios_:

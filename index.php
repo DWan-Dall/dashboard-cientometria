@@ -5,7 +5,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="csrf-token" content="<?= htmlspecialchars($csrf, ENT_QUOTES) ?>" />
-<title>Plataforma de Cientometria</title>
+<title><?= htmlspecialchars(seg_app_nome(), ENT_QUOTES) ?></title>
 <style>
   :root { --bg:#0f172a; --card:#111827; --borda:#243041; --muted:#94a3b8; --text:#e5e7eb;
           --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444; --accent:#38bdf8; }
@@ -52,7 +52,7 @@
 <body>
 <div class="app">
   <nav>
-    <h1>Cientometria</h1>
+    <h1><?= htmlspecialchars(seg_app_nome(), ENT_QUOTES) ?></h1>
     <div class="proj" id="projAtual">nenhum projeto aberto</div>
     <button data-s="projetos" class="ativo">1. Projetos</button>
     <button data-s="importacao" data-p>2. Importação e diagnóstico</button>
@@ -150,7 +150,7 @@
         (arquivos completos em Relatórios).</p>
         <div class="row"><select id="bSel"></select></div><div id="bibOut"></div></div>
       <div class="card"><h2>Gráficos</h2><div class="imgs" id="imgs"></div></div>
-      <div class="card"><h2>Figuras no formato do capítulo</h2><p class="small">PNG 300 dpi com rodapé "Fonte: Elaborado pelos autores."
+      <div class="card"><h2>Figuras no formato do capítulo</h2><p class="small">PNG 300 dpi com rodapé "Fonte: Elaborado pelos autores com <?= htmlspecialchars(seg_app_nome(), ENT_QUOTES) ?> &lt;versão&gt;, execução &lt;id&gt;."
         e tabelas correspondentes (pasta <code>relatorios/figuras_capitulo/</code>, também em resultados.xlsx). Não alteram o método.</p>
         <div class="imgs" id="imgsCap"></div></div>
     </section>

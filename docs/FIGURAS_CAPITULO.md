@@ -17,7 +17,8 @@ A versão do método não mudou.
 As mesmas tabelas entram em `relatorios/resultados.xlsx` e `relatorios/csv/` como `bib_cap_categorias_tecnologicas`
 e `bib_cap_mapa_tematico`.
 
-Padrão gráfico: rótulos em português, PNG 300 dpi, rodapé "Fonte: Elaborado pelos autores.". Paleta validada com o
+Padrão gráfico: rótulos em português, PNG 300 dpi, rodapé "Fonte: Elaborado pelos autores com <nome> <versão>, execução <id>." (nome e versão vêm de
+`APP_NOME` e `APP_VERSAO` em `cientometria/versao.py`; trocar o nome lá muda as figuras geradas depois, a interface e o PDF). Paleta validada com o
 verificador de paletas (separação para daltonismo e visão normal); como dois tons têm contraste < 3:1 com o fundo, a
 identidade nunca depende só da cor (rótulos diretos, formas de marcador e a tabela).
 

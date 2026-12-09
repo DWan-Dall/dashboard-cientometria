@@ -10,7 +10,8 @@ Saídas (pasta `relatorios/figuras_capitulo/` de cada execução):
 - mapa_tematico.png / .csv — centralidade × densidade dos agrupamentos de palavras-chave
   (Callon), área proporcional à frequência, linhas nas medianas, cor e forma por quadrante.
 
-Convenções: rótulos em português, 300 dpi, rodapé "Fonte: Elaborado pelos autores.". Paleta
+Convenções: rótulos em português, 300 dpi, rodapé "Fonte: Elaborado pelos autores com <APP_NOME> <APP_VERSAO>, execução <id>." (ver
+`fonte()`). Paleta
 validada (dataviz, scripts/validate_palette.js): categorias = slots 1–3 da paleta de referência
 (pares adjacentes); quadrantes = 4 tons que passam a checagem de todos os pares. Como dois tons
 têm contraste < 3:1 com o fundo, a identidade nunca depende só da cor: há rótulos diretos,
@@ -23,8 +24,20 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from .versao import APP_NOME, APP_VERSAO
+
 DPI = 300
-FONTE = "Fonte: Elaborado pelos autores."
+
+
+def fonte(execucao: str = "") -> str:
+    """Linha "Fonte" das figuras. O nome vem de `versao.APP_NOME`: renomear a ferramenta lá
+    muda todas as figuras geradas depois. O ID da execução permite rastrear a figura
+    (os agrupamentos do mapa temático dependem da execução: AUDITORIA, achado 15)."""
+    txt = f"Fonte: Elaborado pelos autores com {APP_NOME} {APP_VERSAO}"
+    return txt + (f", execução {execucao}." if execucao else ".")
+
+
+FONTE = fonte()  # sem ID de execução (compatibilidade)
 TINTA, TINTA_2, GRADE = "#0b0b0b", "#52514e", "#d9d8d4"
 CATEGORIAS = {  # categoria -> (rótulo, cor, marcador)
     "Deep Learning": ("Deep Learning", "#2a78d6", "o"),
@@ -49,8 +62,8 @@ def _plt():
     return plt
 
 
-def _rodape(fig, nota: str = ""):
-    texto = FONTE + (f" {nota}" if nota else "")
+def _rodape(fig, nota: str = "", fonte_: str = ""):
+    texto = (fonte_ or FONTE) + (f" {nota}" if nota else "")
     fig.text(0.01, 0.01, texto, ha="left", va="bottom", fontsize=8.5, color=TINTA_2, wrap=True)
 
 
@@ -91,7 +104,7 @@ def tabela_categorias(por_ano: pd.DataFrame, inicio: int = 2018, fim: int | None
     return tab, aviso
 
 
-def figura_categorias(tab: pd.DataFrame, caminho, aviso: str = "") -> Path:
+def figura_categorias(tab: pd.DataFrame, caminho, aviso: str = "", fonte_: str = "") -> Path:
     plt = _plt()
     fig, eixos = plt.subplots(1, 2, figsize=(11, 4.6))
     anos = tab["ano"].tolist()
@@ -116,7 +129,7 @@ def figura_categorias(tab: pd.DataFrame, caminho, aviso: str = "") -> Path:
     fig.suptitle(f"Evolução das categorias tecnológicas, {anos[0]}–{anos[-1]}", x=0.01, ha="left",
                  fontsize=12.5, color=TINTA)
     nota = ("Categorias não excludentes: um artigo pode contar em mais de uma. " + aviso).strip()
-    _rodape(fig, nota)
+    _rodape(fig, nota, fonte_)
     fig.tight_layout(rect=(0, 0.12, 1, 0.95))
     return _salvar(fig, caminho)
 
@@ -131,7 +144,7 @@ def tabela_mapa(mapa: pd.DataFrame) -> pd.DataFrame:
                           "centralidade", "densidade", "quadrante", "termos principais"] if c in t]]
 
 
-def figura_mapa_tematico(mapa: pd.DataFrame, caminho, nota: str = "") -> Path:
+def figura_mapa_tematico(mapa: pd.DataFrame, caminho, nota: str = "", fonte_: str = "") -> Path:
     plt = _plt()
     from matplotlib.lines import Line2D
     fig, ax = plt.subplots(figsize=(8.6, 6.8))
@@ -166,17 +179,19 @@ def figura_mapa_tematico(mapa: pd.DataFrame, caminho, nota: str = "") -> Path:
     ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2, frameon=False, fontsize=9)
     fig.suptitle("Mapa temático dos agrupamentos de palavras-chave", x=0.01, ha="left", fontsize=12.5, color=TINTA)
     _rodape(fig, ("Área proporcional à frequência; linhas tracejadas nas medianas; números = agrupamentos. "
-                  + nota).strip())
+                  + nota).strip(), fonte_)
     fig.tight_layout(rect=(0, 0.05, 1, 0.95))
     return _salvar(fig, caminho)
 
 
 # ------------------------------------------------------------------ geração conjunta
-def gerar(biblio: dict, pasta, inicio_categorias: int = 2018, nota_normalizacao: str = "") -> dict:
+def gerar(biblio: dict, pasta, inicio_categorias: int = 2018, nota_normalizacao: str = "",
+          execucao: str = "") -> dict:
     """Gera as figuras e devolve {'arquivos': [...], 'tabelas': {nome: DataFrame}}.
     Ausência de dados (ex.: sem palavras-chave) apenas omite a figura correspondente."""
     pasta = Path(pasta)
     arquivos, tabelas = [], {}
+    fonte_ = fonte(execucao)
     por_ano = biblio.get("tecnologias_por_ano")
     if isinstance(por_ano, pd.DataFrame) and len(por_ano) and int(por_ano["ano"].max()) > inicio_categorias:
         tab, aviso = tabela_categorias(por_ano, inicio=inicio_categorias)
@@ -184,7 +199,7 @@ def gerar(biblio: dict, pasta, inicio_categorias: int = 2018, nota_normalizacao:
             tabelas["cap_categorias_tecnologicas"] = tab
             pasta.mkdir(parents=True, exist_ok=True)
             tab.assign(aviso=aviso).to_csv(pasta / "categorias_tecnologicas.csv", index=False)
-            arquivos.append(figura_categorias(tab, pasta / "categorias_tecnologicas.png", aviso))
+            arquivos.append(figura_categorias(tab, pasta / "categorias_tecnologicas.png", aviso, fonte_))
             arquivos.append(pasta / "categorias_tecnologicas.csv")
     mapa = biblio.get("coocorrencia_mapa_tematico")
     if isinstance(mapa, pd.DataFrame) and len(mapa):
@@ -192,7 +207,8 @@ def gerar(biblio: dict, pasta, inicio_categorias: int = 2018, nota_normalizacao:
         tabelas["cap_mapa_tematico"] = tm
         pasta.mkdir(parents=True, exist_ok=True)
         tm.to_csv(pasta / "mapa_tematico.csv", index=False)
-        arquivos.append(figura_mapa_tematico(mapa, pasta / "mapa_tematico.png", nota_normalizacao))
+        arquivos.append(figura_mapa_tematico(mapa, pasta / "mapa_tematico.png", nota_normalizacao,
+                                             fonte_))
         arquivos.append(pasta / "mapa_tematico.csv")
     return {"arquivos": [Path(a) for a in arquivos], "tabelas": tabelas}
 
