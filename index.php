@@ -127,6 +127,9 @@
           <div class="row"><label>Sorteios de sensibilidade <input id="nSens" type="number" value="2000" style="width:90px"></label></div>
           <div class="row"><label><input type="checkbox" id="tPers"> aplicar estes pesos/cortes (senão, os da receita do modo)</label></div>
         </details>
+        <div class="row"><label><input type="checkbox" id="tNormKw"> normalizar variantes de palavras-chave (hífen/espaço,
+          plural, siglas) na coocorrência e no mapa temático</label>
+          <span class="small">desligado por padrão; não altera triagem, corpus nem estratos; fica registrado no manifesto e no relatório</span></div>
         <div class="row"><textarea id="tObs" rows="2" style="width:100%" placeholder="Justificativa / observações (registradas no manifesto)"></textarea></div>
         <div class="row"><button class="btn" id="btExec">Executar</button><span class="small" id="tStatus"></span></div>
       </div>
@@ -147,6 +150,9 @@
         (arquivos completos em Relatórios).</p>
         <div class="row"><select id="bSel"></select></div><div id="bibOut"></div></div>
       <div class="card"><h2>Gráficos</h2><div class="imgs" id="imgs"></div></div>
+      <div class="card"><h2>Figuras no formato do capítulo</h2><p class="small">PNG 300 dpi com rodapé "Fonte: Elaborado pelos autores."
+        e tabelas correspondentes (pasta <code>relatorios/figuras_capitulo/</code>, também em resultados.xlsx). Não alteram o método.</p>
+        <div class="imgs" id="imgsCap"></div></div>
     </section>
 
     <!-- 6. EXECUÇÕES -->
@@ -260,7 +266,8 @@ $('btDiag').onclick = seguro(async () => {
 
 // ---- triagem ----
 $('btExec').onclick = seguro(async () => {
-  const params = {modo: $('tModo').value, n_sensibilidade: Number($('nSens').value || 0)};
+  const params = {modo: $('tModo').value, n_sensibilidade: Number($('nSens').value || 0),
+                  normalizar_palavras_chave: $('tNormKw').checked};
   if ($('tPers').checked) {
     params.weights = {c: +$('wC').value, r: +$('wR').value, t: +$('wT').value, a: +$('wA').value};
     params.thresholds = {nucleo_a: +$('cA').value, nucleo_b: +$('cB').value, periferico: +$('cP').value};
@@ -306,6 +313,8 @@ function mostrarExecucao(j) {
   if (b.cobertura) $('bSel').value = 'cobertura';
   const url = p => `arquivo.php?projeto=${encodeURIComponent(E.projeto)}&execucao=${encodeURIComponent(j.pasta)}&caminho=${encodeURIComponent(p)}`;
   $('imgs').innerHTML = (j.graficos || []).map(g => `<a href="${url('graficos/' + g)}" target="_blank"><img loading="lazy" src="${url('graficos/' + g)}" alt="${esc(g)}"></a>`).join('') || '<p class="small">sem gráficos</p>';
+  const cap = (j.relatorios || []).filter(f => f.startsWith('relatorios/figuras_capitulo/') && f.endsWith('.png'));
+  $('imgsCap').innerHTML = cap.map(f => `<a href="${url(f)}" target="_blank"><img loading="lazy" src="${url(f)}" alt="${esc(f)}"></a>`).join('') || '<p class="small">sem figuras</p>';
   $('relOut').innerHTML = (j.relatorios || []).length ? '<ul>' + j.relatorios.map(f => `<li><a href="${url(f)}">${esc(f)}</a></li>`).join('') + '</ul>'
     + '<h3>Manifesto de reprodução</h3><pre>' + esc(JSON.stringify(m, null, 1)) + '</pre>' : '<p class="small">sem relatórios</p>';
 }
