@@ -188,6 +188,9 @@ if (!defined('CIENTOMETRIA_SEGURANCA')) {
     if (!mkdir($dir, 0700)) {
       seg_negar(500, 'Falha ao criar diretório temporário.');
     }
+    // V12: seg_negar()/exit() não executam o `finally` de quem chamou; a remoção no
+    // encerramento do script vale também nesses casos (e é inofensiva se já foi removido).
+    register_shutdown_function('seg_remover_diretorio', $dir);
     return $dir;
   }
 

@@ -424,3 +424,37 @@ def test_permitir_sem_senha_nao_vale_atras_de_proxy(tmp_path):
     finally:
         proc.terminate()
         proc.wait(5)
+
+
+@precisa_php
+def test_upload_recusado_no_meio_nao_deixa_arquivo_no_temporario(tmp_path):
+    """V12: seg_negar() encerra com exit(), que não executa o `finally` do PHP. Um envio com
+    [exportação licenciada, x.php] era recusado (415) depois de o 1º arquivo já ter sido movido
+    para CIENTOMETRIA_DIR_UPLOAD, e ele ficava lá. Vale para todos os endpoints com upload."""
+    import requests
+    porta = _porta_livre()
+    up = tmp_path / "u"
+    env = dict(os.environ, CIENTOMETRIA_PROJETOS=str(tmp_path / "p"), CIENTOMETRIA_DIR_UPLOAD=str(up))
+    proc = subprocess.Popen([php, "-S", f"127.0.0.1:{porta}", "router.php"], cwd=RAIZ, env=env,
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    base = f"http://127.0.0.1:{porta}"
+    try:
+        for _ in range(50):
+            try:
+                requests.get(base + "/", timeout=1)
+                break
+            except requests.ConnectionError:
+                time.sleep(.1)
+        s, _ = _sessao(base)
+        assert s.post(base + "/api.php?acao=criar_projeto", json={"nome": "L"}).status_code == 200
+        arquivos = [("files[]", ("lens-export.csv", b"Title,DOI\nLICENCIADO,10.1/a\n")),
+                    ("files[]", ("x.php", b"<?php"))]
+        r = s.post(base + "/api.php?acao=importar", data={"projeto": "l"}, files=arquivos)
+        assert r.status_code == 415
+        r = s.post(base + "/run_pipeline.php", files=arquivos)
+        assert r.status_code == 415
+        assert not [x for x in up.rglob("*") if x.is_file()], "upload ficou no diretório temporário"
+        assert not [x for x in up.iterdir() if x.is_dir()], "diretório temporário não removido"
+    finally:
+        proc.terminate()
+        proc.wait(5)
