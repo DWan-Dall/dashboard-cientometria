@@ -6,7 +6,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="csrf-token" content="<?= htmlspecialchars($csrf, ENT_QUOTES) ?>" />
-  <title>Triagem rápida — Cientometria</title>
+  <title>Triagem rápida — <?= htmlspecialchars(seg_app_nome(), ENT_QUOTES) ?></title>
   <style>
     :root {
       --bg: #0f172a;

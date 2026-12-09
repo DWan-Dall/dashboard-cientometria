@@ -231,14 +231,65 @@ def coautoria(df: pd.DataFrame, top_nos: int = 60) -> dict:
     return {"arestas": arestas, "nos": nos, "resumo": resumo}
 
 
-def coocorrencia(df: pd.DataFrame, campo: str | None = None, min_freq: int = 3, min_peso: int = 2) -> dict:
-    """Coocorrência de palavras-chave, clusters (Louvain) e mapa temático (Callon)."""
+# ---------------------------------------------------------------------------
+# normalização opcional de palavras-chave (só para a coocorrência; DESLIGADA por padrão)
+# ---------------------------------------------------------------------------
+# forma por extenso -> sigla (e siglas ambíguas curtas -> forma por extenso), aplicadas depois
+# de hífen/espaço e plural. Lista pequena e explícita: o que não está aqui não é fundido.
+SIGLAS = {
+    "long short term memory": "lstm", "convolutional neural network": "cnn", "recurrent neural network": "rnn",
+    "artificial neural network": "ann", "support vector machine": "svm", "support vector regression": "svr",
+    "gated recurrent unit": "gru", "multilayer perceptron": "mlp", "multi layer perceptron": "mlp",
+    "extreme gradient boosting": "xgboost", "geographic information system": "gis",
+    "geographical information system": "gis", "digital elevation model": "dem", "synthetic aperture radar": "sar",
+    "unmanned aerial vehicle": "uav", "normalized difference vegetation index": "ndvi",
+    "adaptive neuro fuzzy inference system": "anfis", "ml": "machine learning", "dl": "deep learning",
+    "rf": "random forest", "ai": "artificial intelligence",
+}
+_SEM_PLURAL = {"series", "species", "gis", "lens", "bias", "analysis", "physics", "hydraulics", "dynamics",
+               "statistics", "mathematics", "news", "aerosols", "sars", "ndvis", "geosciences", "basis", "this", "gas"}
+
+
+def _singular(palavra: str) -> str:
+    if len(palavra) <= 3 or palavra in _SEM_PLURAL or palavra.endswith(("ss", "us", "is", "sis")):
+        return palavra
+    if palavra.endswith("ies") and len(palavra) > 4:
+        return palavra[:-3] + "y"
+    return palavra[:-1] if palavra.endswith("s") else palavra
+
+
+def normalizar_termo(termo: str) -> str:
+    """Hífen/espaço/sublinhado, parênteses com sigla, plural simples e siglas conhecidas (SIGLAS)."""
+    t = str(termo).lower().strip()
+    t = re.sub(r"\s*\([^)]*\)\s*", " ", t)               # "long short-term memory (lstm)" -> sem a sigla
+    t = re.sub(r"[\s\-_]+", " ", t).strip()
+    t = " ".join(_singular(w) for w in t.split())
+    return SIGLAS.get(t, t)
+
+
+def _listas_palavras_chave(df: pd.DataFrame, campo: str, normalizar: bool) -> pd.Series:
+    listas = dividir(df[campo], sep=";", minusculo=True)
+    if normalizar:
+        listas = listas.map(lambda xs: sorted({normalizar_termo(x) for x in xs} - {""}))
+    return listas
+
+
+def _campo_palavras_chave(df: pd.DataFrame) -> str | None:
+    return next((c for c in ("author_keywords", "keywords", "index_keywords") if _tem(df, c)), None)
+
+
+def coocorrencia(df: pd.DataFrame, campo: str | None = None, min_freq: int = 3, min_peso: int = 2,
+                 normalizar: bool = False) -> dict:
+    """Coocorrência de palavras-chave, clusters (Louvain) e mapa temático (Callon).
+
+    normalizar=True funde variantes (normalizar_termo) antes de contar; o padrão (False) é o
+    comportamento de sempre, termo a termo em caixa baixa."""
     if campo is None:
-        campo = next((c for c in ("author_keywords", "keywords", "index_keywords") if _tem(df, c)), None)
+        campo = _campo_palavras_chave(df)
     if campo is None or not _tem(df, campo):
         return {}
     import networkx as nx
-    listas = dividir(df[campo], sep=";", minusculo=True)
+    listas = _listas_palavras_chave(df, campo, normalizar)
     freq = _freq(listas, "termo")
     manter = set(freq[freq["n_documentos"] >= min_freq]["termo"])
     listas_f = listas.map(lambda xs: [x for x in xs if x in manter])
@@ -275,6 +326,49 @@ def coocorrencia(df: pd.DataFrame, campo: str | None = None, min_freq: int = 3, 
     saida.update({"clusters": clusters, "mapa_tematico": mapa,
                   "componentes": pd.DataFrame({"termo": list(comp), "componente": list(comp.values())})})
     return saida
+
+
+def comparar_normalizacao(df: pd.DataFrame, min_freq: int = 3, min_peso: int = 2) -> pd.DataFrame:
+    """Termos, arestas e agrupamentos da coocorrência SEM e COM normalização de variantes."""
+    campo = _campo_palavras_chave(df)
+    if campo is None:
+        return pd.DataFrame()
+    linhas = []
+    for rotulo, norm in (("sem normalização", False), ("com normalização", True)):
+        r = coocorrencia(df, campo=campo, min_freq=min_freq, min_peso=min_peso, normalizar=norm)
+        if not r:
+            continue
+        linhas.append({"cenario": rotulo, "campo": campo, "termos_distintos": len(r["frequencia"]),
+                       "termos_na_rede": len(r.get("clusters", [])), "arestas": len(r["arestas"]),
+                       "agrupamentos": int(r["mapa_tematico"]["cluster"].nunique()) if "mapa_tematico" in r else 0})
+    return pd.DataFrame(linhas)
+
+
+def reconciliacao_tecnologias(df: pd.DataFrame) -> pd.DataFrame:
+    """Quanto de cada contagem de tecnologia vem de cada campo (mesmo dicionário TECNOLOGIAS):
+    só título; título+resumo; título+resumo+palavras-chave (= contagem do dashboard).
+    Explica diferenças em relação a contagens feitas só sobre título e resumo (ex.: coluna
+    'technologies' do corpus publicado). Documentos contados uma vez por tecnologia."""
+    def col(c):
+        return df[c].fillna("").astype(str) if c in df else pd.Series("", index=df.index)
+    camadas = {"so_titulo": col("title"),
+               "titulo_resumo": col("title") + " " + col("abstract"),
+               "titulo_resumo_palavras_chave": (col("title") + " " + col("abstract") + " " + col("keywords")
+                                                + " " + col("author_keywords"))}
+    linhas = []
+    for nome, padrao in TECNOLOGIAS.items():
+        rx = re.compile(padrao)
+        d = {"tecnologia": nome, "categoria": categoria_tecnologia(nome), "padrao": padrao}
+        for k, txt in camadas.items():
+            d[k] = int(txt.str.lower().str.contains(rx).sum())
+        d["acrescimo_por_palavras_chave"] = d["titulo_resumo_palavras_chave"] - d["titulo_resumo"]
+        linhas.append(d)
+    if _tem(df, "technologies"):
+        tec = dividir(df["technologies"], sep=";")
+        f = _freq(tec, "t").set_index("t")["n_documentos"] if len(tec) else {}
+        for d in linhas:
+            d["coluna_technologies"] = int(f.get(d["tecnologia"], 0)) if len(f) else 0
+    return pd.DataFrame(linhas).sort_values("titulo_resumo_palavras_chave", ascending=False, ignore_index=True)
 
 
 def _referencias(df: pd.DataFrame) -> pd.Series:
@@ -379,8 +473,12 @@ def scores_por_ano(df: pd.DataFrame) -> pd.DataFrame:
     return df.dropna(subset=["year"]).assign(ano=lambda x: x["year"].astype(int)).groupby("ano")[cols].mean().round(4).reset_index()
 
 
-def analisar(df: pd.DataFrame, bruto: pd.DataFrame | None = None, min_freq_kw: int = 3) -> dict:
-    """Executa todas as análises possíveis. Devolve {nome: DataFrame} + 'cobertura'."""
+def analisar(df: pd.DataFrame, bruto: pd.DataFrame | None = None, min_freq_kw: int = 3,
+             normalizar_palavras_chave: bool = False) -> dict:
+    """Executa todas as análises possíveis. Devolve {nome: DataFrame} + 'cobertura'.
+
+    normalizar_palavras_chave só afeta a coocorrência de palavras-chave (padrão: desligada).
+    Nenhuma opção daqui altera a triagem, o corpus ou os estratos."""
     from .consolidacao import sobreposicao
     out, cob = {}, []
 
@@ -401,10 +499,13 @@ def analisar(df: pd.DataFrame, bruto: pd.DataFrame | None = None, min_freq_kw: i
     reg("areas", areas(df), "sem área temática na exportação")
     reg("estratos", estratos(df), "sem estratos (não é o corpus escorado)")
     reg("coautoria", coautoria(df), "sem autores")
-    reg("coocorrencia", coocorrencia(df, min_freq=min_freq_kw), "sem palavras-chave")
+    reg("coocorrencia", coocorrencia(df, min_freq=min_freq_kw, normalizar=normalizar_palavras_chave),
+        "sem palavras-chave")
+    reg("coocorrencia_normalizacao", comparar_normalizacao(df, min_freq=min_freq_kw), "sem palavras-chave")
     reg("cocitacao", cocitacao(df), "exportação sem referências citadas")
     reg("acoplamento", acoplamento(df), "exportação sem referências citadas")
     reg("tecnologias", tecnologias(df), "nenhuma tecnologia detectada")
+    reg("tecnologias_reconciliacao", reconciliacao_tecnologias(df), "sem texto")
     reg("scores_por_ano", scores_por_ano(df), "sem escores")
     if bruto is not None and len(bruto):
         reg("sobreposicao_bases", sobreposicao(bruto), "sem bases")

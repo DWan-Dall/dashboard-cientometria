@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from .versao import METODO_HISTORICO
+from .versao import APP_NOME, METODO_HISTORICO
 
 COLUNAS_EXPORTACAO = ["source_db", "bases_encontradas", "title", "year", "citations", "doi", "source",
                       "C_norm", "R_norm", "T_score", "A_score", "score_final_100", "fascia",
@@ -95,6 +95,13 @@ def relatorio_metodologico(manifesto: dict, diagnosticos: dict | None = None) ->
     L += ["", "## 8. Histórico de versões do método", ""]
     L += [f"- `{h['versao']}` ({h['data']}): {h['descricao']}" for h in METODO_HISTORICO]
     L += ["", "## 9. Ambiente", "", "```json", json.dumps(m["dependencias"], indent=1), "```"]
+    op = m.get("opcoes_analise")
+    if op is not None:
+        L += ["", "## 10. Opções das análises bibliométricas (não alteram triagem, corpus nem estratos)", "",
+              f"- Normalização de palavras-chave (hífen/espaço, plural, siglas): "
+              f"**{'usada' if op.get('normalizacao_palavras_chave') else 'não usada'}**"]
+        for cen, n in (op.get("agrupamentos_palavras_chave") or {}).items():
+            L.append(f"- Agrupamentos de palavras-chave {cen}: {n}")
     return "\n".join(L) + "\n"
 
 
@@ -122,7 +129,7 @@ def _pdf(pasta: Path, manifesto: dict, md_texto: str, imagens: list) -> Path:
             pdf.savefig(fig)
             plt.close(fig)
         d = pdf.infodict()
-        d["Title"] = f"Cientometria — execução {manifesto['id']}"
+        d["Title"] = f"{APP_NOME} — execução {manifesto['id']}"
     return destino
 
 
@@ -159,8 +166,10 @@ def exportar(res, manifesto: dict, biblio: dict, pasta, imagens: list | None = N
         (pasta / "relatorio_metodologico.md").write_text(md_texto, encoding="utf-8")
         feitos.append(str(pasta / "relatorio_metodologico.md"))
     if "json" in formatos:
-        (pasta / "parametros.json").write_text(json.dumps(manifesto["parametros"], ensure_ascii=False, indent=1),
-                                               encoding="utf-8")
+        saida = dict(manifesto["parametros"])
+        if "opcoes_analise" in manifesto:   # opções das análises bibliométricas (não alteram a triagem)
+            saida["opcoes_analise"] = manifesto["opcoes_analise"]
+        (pasta / "parametros.json").write_text(json.dumps(saida, ensure_ascii=False, indent=1), encoding="utf-8")
         feitos.append(str(pasta / "parametros.json"))
     if "pdf" in formatos:
         feitos.append(str(_pdf(pasta, manifesto, md_texto, imagens or [])))

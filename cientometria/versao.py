@@ -6,6 +6,10 @@ Toda alteração em `nucleo.py`, `termos.py`, `pipeline.consolidar` ou em receit
 `Config` que mude números deve criar uma nova entrada em METODO_HISTORICO.
 """
 
+# Nome da ferramenta: ÚNICO lugar a mudar. Usado na interface (identidade.php lê esta linha), nos
+# relatórios PDF e no rodapé "Fonte" das figuras.
+APP_NOME = "Cientometria"
+
 APP_VERSAO = "0.3.0"  # 0.3.0: exportação/importação de execuções em ZIP (não altera resultados)
 #                      0.2.1: fidelidade do modo original com títulos ausentes (achado 11)
 

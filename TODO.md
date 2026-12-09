@@ -43,6 +43,10 @@
       novo ID) — `docs/EXPORTACAO_EXECUCOES.md`, `tests/test_pacote.py`.
 - [ ] Assinatura digital opcional dos pacotes ZIP (hoje: integridade por SHA-256, sem autenticidade).
 - [ ] Sanitizar na exibição/download os relatórios vindos de pacotes de terceiros (hoje guardados byte a byte).
+- [x] Figuras/tabelas no formato do capítulo e normalização opcional de palavras-chave (`docs/FIGURAS_CAPITULO.md`).
+- [ ] Ordem determinística das arestas antes do Louvain (AUDITORIA, achado 15): decidir com a autora, pois muda os agrupamentos
+      já relatados.
+- [ ] Ler autores da Lens (`Author/s`) e harmonizar nomes entre bases antes de interpretar coautoria.
 
 - [ ] Gravar decisões da revisão de duplicatas pela interface (hoje: CSV com coluna `decisao`).
 - [ ] Sankey base × versão da busca (existia no R com networkD3).

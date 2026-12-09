@@ -161,7 +161,7 @@ Com isso a diferença total de remoções fica 4.375 (etapa DOI: 3.836 duplicata
 = 5.298, igual ao declarado; a divisão 4.233/1.065 do relatório continua não correspondendo à execução.
 
 ### Achado 12 — o texto metodológico da V3 (Perplexity) não descreve o que foi calculado
-Documento "Análise Cientométrica V3", seção "V3 - Resultado filtragem por LLM (PERPLEXITY)". Os números
+Documento "Análise Cientométrica V3", seção "V3 - Resultado filtragem por LLM (PERPLEXITY)" (origem das regras: propostas com apoio do Perplexity AI; execução determinística, sem LLM). Os números
 desse documento são reproduzidos pelo código (achado 11), mas o texto descreve regras diferentes:
 
 | Texto da V3 | Regra efetivamente executada |
@@ -203,6 +203,19 @@ Observado nos gráficos da execução de 09/12/2026 (modo `original`); nenhum n�
   os nós da rede são IDs (não títulos). O texto de limitações da Lens dizia que a coluna não vinha; corrigido.
 - **Evolução das tecnologias**: antes de ~2015 há poucos documentos por ano, e os percentuais anuais oscilam
   entre 0 e 100%; leitura apenas a partir de anos com volume suficiente.
+
+### Achado 15 — agrupamentos de palavras-chave dependem da ordem das arestas empatadas
+**Evidência (14/11/2026, mesmos 2.068 documentos, mesmo código de bibliometria):** as arestas e frequências de
+coocorrência da execução `052b2a400fc1` e de uma execução nova são **idênticas como conjuntos** (7.864 arestas,
+4.795 termos), mas em **ordem diferente**; o Louvain com semente 123 deu 8 agrupamentos de tamanhos
+175/172/98/77/70/10/10/2 sobre um arquivo e 214/126/116/91/42/10/10/5 sobre o outro. Na mesma máquina o resultado é
+estável (testado com 5 valores de `PYTHONHASHSEED`).
+
+**Causa provável (inferida):** a ordenação das arestas por peso (`sort_values`, não estável) deixa empates em ordem
+dependente da implementação/plataforma, e o Louvain é sensível à ordem de inserção dos nós. Não afeta a triagem.
+
+**Situação:** não corrigido, porque uma ordem determinística mudaria os agrupamentos já relatados — decisão da autora.
+Até lá, citar o mapa temático com o identificador da execução.
 
 ## 4. O que foi e o que não foi verificado
 
