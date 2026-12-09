@@ -155,7 +155,7 @@ o caso porque os dados sintéticos só tinham títulos ausentes por falta de col
 continua `'Unknown'`). Referência da correção: o **comportamento dos scripts originais**, não o número do
 artigo — `tests/test_equivalencia_titulos_ausentes.py` mostra pacote = scripts com os dois tipos de título
 ausente (antes: 416 × 417). O teste de equivalência original e o retrato de regressão continuam passando sem
-alteração. Esperado com os dados reais após a correção: 11.547 (a confirmar numa nova execução da autora).
+alteração. Esperado com os dados reais após a correção: 11.547 — **confirmado** na execução de 09/12/2026 (§8).
 
 Com isso a diferença total de remoções fica 4.375 (etapa DOI: 3.836 duplicatas + 539 sem DOI) + 923 (título)
 = 5.298, igual ao declarado; a divisão 4.233/1.065 do relatório continua não correspondendo à execução.
@@ -174,6 +174,36 @@ desse documento são reproduzidos pelo código (achado 11), mas o texto descreve
 
 Para a dissertação, a descrição do método deve seguir METHODOLOGY.md §2 (o que o código faz), não o texto da V3.
 
+### Achado 13 — SciELO: a perda vem da falta de DOI, não de cabeçalhos em português
+O texto de limitações do diagnóstico (e, a partir dele, o rascunho do artigo) dizia que os arquivos da SciELO
+não eram lidos no modo original por terem cabeçalhos em português ('Título', 'Resumo', 'Ano'). O manifesto
+da execução real de 09/12/2026 mostra que as duas exportações (`SciELO.csv`, 4 registros; `SciELO-port.csv`,
+1 registro) têm cabeçalhos em **inglês**: `ID, Title, Author(s), Source, Journal, Language(s),
+Publication year, Fulltext URL`. Com `MAPEAMENTO_ORIGINAL["scielo"]`:
+
+- `title` = `Title` → **lido**;
+- `year` = `Year` → ausente (a coluna é `Publication year`);
+- `abstract`, `keywords`, `citations`, `doi` → ausentes (não existem na exportação).
+
+Sem DOI, os 5 registros entram nos **539 sem DOI** descartados na etapa de DOI. A conclusão (nenhuma obra da
+SciELO no corpus de 2.068) não muda; muda a causa. Conferido no código com uma linha sintética com esses
+cabeçalhos (título lido, ano ausente, DOI vazio). No modo `corrigida` o ano é lido e os registros são mantidos,
+mas a triagem só dispõe do título. **Correção:** o texto de `diagnostico.LIMITACOES["scielo"]` foi reescrito
+(só texto; nenhuma contagem muda).
+
+### Achado 14 — interpretação de análises bibliométricas com as exportações reais
+Observado nos gráficos da execução de 09/12/2026 (modo `original`); nenhum número da triagem muda:
+
+- **Sobreposição entre bases** (`sobreposicao_bases_*`) é calculada sobre os registros **brutos**, antes da
+  deduplicação e da triagem, com chave DOI normalizado → título estrito. Não descreve o corpus. Ex.: IEEE
+  aparece com 609 obras e interseções de 208 (Lens EN), 294 (Scopus com filtro) e 304 (Scopus sem filtro).
+- **Áreas**: os rótulos vêm de `Fields of Study` da Lens, atribuídos automaticamente ("Flood myth" em 1.016
+  obras, "Archaeology", "Psychology"); não devem ser lidos como classificação temática.
+- **Co-citação/acoplamento**: a exportação real da Lens tem a coluna `References`, mas com IDs da Lens, então
+  os nós da rede são IDs (não títulos). O texto de limitações da Lens dizia que a coluna não vinha; corrigido.
+- **Evolução das tecnologias**: antes de ~2015 há poucos documentos por ano, e os percentuais anuais oscilam
+  entre 0 e 100%; leitura apenas a partir de anos com volume suficiente.
+
 ## 4. O que foi e o que não foi verificado
 
 | Verificação | Situação |
@@ -181,7 +211,7 @@ Para a dissertação, a descrição do método deve seguir METHODOLOGY.md §2 (o
 | Pacote × scripts originais, dados sintéticos | ✓ (teste preservado) |
 | Dashboard original × pacote original | ✓ (corrigido e testado) |
 | Fórmulas C*, R*, escore, estratos no corpus real publicado | ✓ 2.068/2.068 |
-| 16.845 → 11.547 → 2.068 com as exportações originais | **executado pela autora** (10/11/2026): tudo confere exceto 11.546 × 11.547 únicos, explicado e corrigido (achado 11); falta repetir a execução com a correção |
+| 16.845 → 11.547 → 2.068 com as exportações originais | ✓ **executado pela autora** (09/12/2026, app 0.3.0, após a correção do achado 11): 16.845 → 12.470 → 11.547 → 2.694 → 2.068 e 13/494/1.508/53, todos iguais (§8) |
 | Divisão 4.233/1.065 | declarado inconsistente pelo notebook; não reverificado |
 | Decisões da sessão Perplexity | **pendente** (inacessível) |
 | Bibliometria × saídas originais do R (12 grupos de resultados) | ✓ idênticos com a réplica `compat_r`; diferenças do padrão explicadas (§7) |
@@ -249,3 +279,45 @@ Diferenças das funções padrão (`bibliometria.py`), todas intencionais e test
 
 **Não comparáveis:** co-citação e acoplamento (o corpus publicado não tem referências citadas e o R não os
 calculou); áreas temáticas (sem coluna de área). Exigem exportações com `References`/`CR`.
+
+## 8. Reexecução com as exportações reais (09/12/2026)
+
+Executada pela autora na interface (projeto local, Linux/Fedora, Python 3.12.16, dependências fixadas em
+`requirements.txt`: pandas 2.3.3, numpy 2.4.6, rapidfuzz 3.14.6, networkx 3.4.2, matplotlib 3.9.2), app
+**0.3.0**. Os dados licenciados não estão no repositório; os SHA-256 abaixo identificam as entradas.
+
+| Arquivo | Base | Registros | SHA-256 |
+|---|---|---:|---|
+| `lens-export.csv` | Lens (EN) | 10.840 | `07eb7c3644336a048ff8b2ed4f1476dd4ddf85d5c0cfe2b210ae20b9ec41fa50` |
+| `lens-export-port.csv` | Lens (PT) | 268 | `9f7edd83e9960d9a798030e24a7c50fe9df836b7d3113aa41e7260701f5a00fc` |
+| `scopus-sem-filtro.csv` | Scopus (Sem Filtro) | 2.670 | `6439e06537f849a6912eca4414cfe66b61a94899109fbee442cf26a7a52b486a` |
+| `scopus-com-filtro.csv` | Scopus (Com Filtro) | 2.449 | `0d485e745d0bc3a66396609f931807206e91a4ba7e4ce18d5b7cafaee8b761e7` |
+| `scopus-port.csv` | Scopus (PT) | 1 | `9a282ae53b73ebb4bee59897f4b98db23f9c1b8b3a6171d6ad133ffee1d66acf` |
+| `ieee-export.csv` | IEEE Xplore | 612 | `15d3d14474d597167cdf0be328c08422f19a2d687a10c150dfe75f1e02f2b330` |
+| `SciELO.csv` | SciELO (EN) | 4 | `2d6c79d3a705744f5abf6760ddc685fdc29cafd4ae5fef1a85ce23a3f2469027` |
+| `SciELO-port.csv` | SciELO (PT) | 1 | `f2468eed4052e7951cead8fd6fb97f8189d1a3ed74e063bd87c9dccdd43b0c89` |
+
+Impressão digital da entrada: `35311edee46d6ae5902931342f42b5839c9bded43e9d92708165b1aa21fb86fe`.
+
+| Execução | Modo / versão | Únicos | Candidatos | Excluídos | Corpus | A / B / P / D |
+|---|---|---:|---:|---:|---:|---|
+| `24a8e1d9f46d` | original / `original-2026.01` | 11.547 | 2.694 | 626 | 2.068 | 13 / 494 / 1.508 / 53 |
+| `208d5d8cc8c7` | original / `original-2026.01` (10.000 sorteios) | 11.547 | 2.694 | 626 | 2.068 | 13 / 494 / 1.508 / 53 |
+| (comparação de modos) | variante / `variante-1` | 11.547 | — | — | 2.566 | 1 / 283 / 2.054 / 228 |
+| `e3a4a79296b5` | corrigida / `corrigida-2` | 12.084 | 3.147 | 152 | 2.995 | 1 / 261 / 2.363 / 370 |
+
+Detalhe do modo original (`24a8e1d9f46d`): 539 sem DOI, 3.836 duplicatas por DOI, 12.470 após DOI, 923
+removidos por título, 616 títulos ausentes antes da deduplicação, 2.493 no núcleo obrigatório, 498 excluídos
+só por trecho de texto (`dam` ⊂ `damage`), `hash_corpus` =
+`0bea8b65b88c6a7caa3402a02f4a3b7b1c4949aaeb8c18290df2199b54f490f2`. Modo corrigido: nenhum registro sem DOI
+descartado, 4.171 duplicatas por DOI (inclui DOIs que diferem só na caixa), 12.674 após DOI.
+
+**Conclusões.** (1) O fluxo do artigo é reproduzido exatamente com o código atual, e a diferença de 1 registro
+do achado 11 está resolvida. (2) A variante confirma o corpus de 2.566 citado na dissertação. (3) No modo
+corrigido o corpus cresce 45% e o Núcleo A cai para 1 artigo (Mosavi et al. 2018, excluído no original por
+`dam`), o que reforça que o rótulo depende do corpus. (4) Sensibilidade com 2.000 sorteios (seed 42, k = 13):
+±15% → mínimo 11, média 12,18, Núcleo A entre 9 e 41; Dirichlet → média 9,0; pesos iguais → Núcleo A com 308
+artigos. A rodada com 10.000 sorteios (`208d5d8cc8c7`) é a que deve ser citada como "10.000 simulações".
+
+Pendente: posição dos 13 artigos originais no ranking corrigido, obras exclusivas de IEEE/SciELO no corpus
+corrigido e as 22 referências de Dias et al. no modo corrigido.

@@ -52,7 +52,10 @@ def exclusao_por_trecho(res: Resultado) -> dict:
 # Limitações conhecidas de cada exportação (documentadas; não são corrigidas pelo código).
 LIMITACOES = {
     "lens": ["Contagem de citações (Citing Works Count) é da Lens, não comparável à Scopus/WoS.",
-             "Referências citadas não vêm no CSV padrão: co-citação/acoplamento indisponíveis."],
+             "A coluna 'References' (quando exportada) traz IDs da Lens, não títulos: as redes de "
+             "co-citação/acoplamento têm nós identificados só por esses IDs.",
+             "'Fields of Study' são rótulos atribuídos automaticamente pela Lens (ex.: 'Flood myth'); "
+             "a análise de áreas não equivale a uma classificação temática revisada."],
     "scopus": ["O CSV não tem coluna 'Keywords' (há 'Author Keywords' e 'Index Keywords'): "
                "no modo original as palavras-chave ficam vazias.",
                "O limite de exportação da interface (2.000/20.000 registros) pode truncar buscas grandes."],
@@ -60,7 +63,11 @@ LIMITACOES = {
              "no modo original título vira 'Unknown' e todos os títulos ausentes colapsam na deduplicação.",
              "Citações em 'Article Citation Count' (não lida no modo original)."],
     "scielo": ["Não há contagem de citações (C* = 0 para todos).",
-               "Colunas em português ('Título', 'Resumo', 'Ano') não são lidas no modo original."],
+               "A exportação padrão não tem coluna de DOI: no modo original todos os registros são "
+               "descartados na etapa de DOI (ver docs/AUDITORIA.md, achado 13).",
+               "Ano em 'Publication year' (não lido no modo original, que procura 'Year'); não há resumo "
+               "nem palavras-chave, então a triagem usa só o título. Exportações com cabeçalhos em "
+               "português ('Título', 'Resumo', 'Ano') também não são lidas no modo original."],
     "wos": ["Times Cited (TC) refere-se à Core Collection; 'Z9' inclui todas as bases."],
     "openalex": ["O resumo vem como índice invertido na API; exportações CSV podem não trazê-lo.",
                  "DOI vem com prefixo https://doi.org/ (só é comparável com normalizar_doi=True)."],
