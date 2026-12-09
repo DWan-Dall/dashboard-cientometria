@@ -32,11 +32,78 @@ não metas.
 
 ## Instalação
 
-```bash
-pip install -r requirements.txt
-```
+### Requisitos
 
-Para testes e verificações: `pip install -r requirements-dev.txt`.
+| Item | Versão | Observação |
+|---|---|---|
+| Python | **3.11 ou 3.12** | as versões testadas no CI; ver "Problemas comuns" para 3.13+ |
+| PHP | 8.x (CLI) | só para o dashboard; a linha de comando não precisa |
+| R | opcional | só para a comparação com o bibliometrix |
+
+As bibliotecas Python têm **versões fixadas** em `requirements.txt` para que os resultados sejam
+reprodutíveis (o manifesto de cada execução registra as versões usadas). Instale-as num ambiente virtual
+próprio, sem atualizar para versões mais novas.
+
+### Passo a passo (Linux e macOS)
+
+1. Instale o Python 3.12 e o PHP, se ainda não tiver:
+
+   ```bash
+   sudo dnf install python3.12 php-cli            # Fedora
+   ```
+
+   ```bash
+   sudo apt install python3.12 python3.12-venv php-cli   # Debian/Ubuntu
+   ```
+
+   ```bash
+   brew install python@3.12 php                   # macOS (Homebrew)
+   ```
+
+2. Crie o ambiente virtual **fora** da pasta do repositório e ative-o:
+
+   ```bash
+   python3.12 -m venv ~/.venvs/cientometria
+   ```
+
+   ```bash
+   source ~/.venvs/cientometria/bin/activate
+   ```
+
+3. Instale as dependências (na pasta do repositório):
+
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. Confira a instalação. Deve mostrar `3.12.x` e `ok`:
+
+   ```bash
+   python3 -c "import sys, pandas, numpy, rapidfuzz, networkx, matplotlib, openpyxl; print(sys.version); print('ok')"
+   ```
+
+5. Suba o dashboard **no mesmo terminal**, com o ambiente ativado (ver [Dashboard](#dashboard)). O PHP chama
+   `python3`, que dentro do ambiente ativado é o Python correto. Em cada nova sessão, ative o ambiente
+   (passo 2, segundo comando) antes de subir o servidor.
+
+No Windows, use o [WSL](https://learn.microsoft.com/windows/wsl/) e siga os passos de Debian/Ubuntu, ou use
+o Docker (abaixo), que já traz tudo instalado.
+
+Para testes e verificações: `pip install -r requirements-dev.txt` (inclui pytest, ruff, bandit e Playwright).
+
+### Problemas comuns
+
+| Sintoma | Causa | Solução |
+|---|---|---|
+| `ModuleNotFoundError: No module named 'networkx'` (ou `rapidfuzz`, `matplotlib`) na triagem | dependências não instaladas, ou o servidor PHP foi iniciado num terminal sem o ambiente ativado | refaça os passos 2–5; após um `git pull`, rode de novo `pip install -r requirements.txt` |
+| `Failed to build 'matplotlib'` / `Python dependency not found` durante o `pip install` | Python 3.13+ (por exemplo, o 3.14 do Fedora): não há pacote pronto (*wheel*) das versões fixadas e o pip tenta compilar | use Python 3.12 num ambiente virtual (passos 1–3) |
+| `Defaulting to user installation because normal site-packages is not writeable` | `pip` rodando fora de um ambiente virtual | ative o ambiente virtual antes do `pip install` |
+| `externally-managed-environment` | a distribuição protege o Python do sistema (PEP 668) | use o ambiente virtual; não use `--break-system-packages` |
+| upload recusado ou arquivo grande cortado | limites padrão do PHP | suba o servidor com os parâmetros `-d upload_max_filesize=...` mostrados em [Dashboard](#dashboard) |
+
+Atualizar para versões mais novas das bibliotecas pode funcionar, mas deixa de ser o ambiente testado: o
+agrupamento de Louvain, por exemplo, pode variar entre versões do `networkx`/`numpy`
+(ver `docs/AUDITORIA_RESULTADOS_BIBLIOMETRICOS.md`).
 
 ## Dashboard
 
