@@ -132,6 +132,9 @@ def test_fluxo_completo_do_dashboard(base, pagina, sinteticos, tmp_path):
     opcoes = pg.locator("#bSel option").all_text_contents()
     assert "cobertura" in opcoes and "producao_anual" in opcoes
     _esperar(pg, "() => [...document.querySelectorAll('#imgs img')].filter(i => i.complete && i.naturalWidth > 0).length >= 5")
+    # cada gráfico com título legível e link para abrir em tamanho grande
+    expect(pg.locator("#imgs figcaption").first).to_contain_text("1. Fluxo da triagem")
+    expect(pg.locator("#imgs figcaption", has_text="Sobreposição entre bases (UpSet")).to_have_count(1)
     # segunda execução, comparação e reprodução
     pg.click("nav >> text=3. Triagem")
     pg.select_option("#tModo", "corrigida")

@@ -58,6 +58,9 @@
   .tag { display:inline-block; padding:2px 7px; border-radius:99px; background:var(--realce); font-size:11px; margin-right:4px; }
   .imgs { display:grid; grid-template-columns:repeat(auto-fill,minmax(420px,1fr)); gap:12px; }
   .imgs img { width:100%; background:white; border-radius:8px; }
+  .fig { margin:0; }
+  .fig figcaption { font-size:13px; color:var(--text2); margin-top:6px; }
+  .fig figcaption a { color:var(--accent); font-size:12px; }
   .termos label { display:block; margin:6px 0; }
   .termos textarea { display:block; width:100%; margin-top:3px; }
   .fx { display:inline-block; margin-top:4px; padding:1px 8px; border-radius:99px; font-size:11px; font-weight:700; white-space:nowrap; }
@@ -442,13 +445,35 @@ function mostrarExecucao(j) {
   $('bibOut').innerHTML = b.cobertura ? tabela(b.cobertura) : '<p class="small">sem análises</p>';
   if (b.cobertura) $('bSel').value = 'cobertura';
   const url = p => `arquivo.php?projeto=${encodeURIComponent(E.projeto)}&execucao=${encodeURIComponent(j.pasta)}&caminho=${encodeURIComponent(p)}`;
-  $('imgs').innerHTML = (j.graficos || []).map(g => `<a href="${url('graficos/' + g)}" target="_blank"><img loading="lazy" src="${url('graficos/' + g)}" alt="${esc(g)}"></a>`).join('') || '<p class="small">sem gráficos</p>';
+  $('imgs').innerHTML = (j.graficos || []).map(g => figura(url('graficos/' + g), g)).join('') || '<p class="small">sem gráficos</p>';
   const cap = (j.relatorios || []).filter(f => f.startsWith('relatorios/figuras_capitulo/') && f.endsWith('.png'));
-  $('imgsCap').innerHTML = cap.map(f => `<a href="${url(f)}" target="_blank"><img loading="lazy" src="${url(f)}" alt="${esc(f)}"></a>`).join('')
+  $('imgsCap').innerHTML = cap.map(f => figura(url(f), f.split('/').pop())).join('')
     || '<p class="small">Esta execução não tem figuras do capítulo. Em geral é porque ela foi gerada antes desse recurso existir; '
      + 'use <b>Reexecutar</b> em “6. Execuções e comparação” para criar uma nova execução (novo ID, mesmos arquivos e parâmetros) '
      + 'com as figuras. Também não há figura quando faltam dados para ela (ex.: sem palavras-chave).</p>';
   $('relOut').innerHTML = relatorios(j.relatorios || [], url, m);
+}
+
+// ---- gráficos: título legível + link para abrir em tamanho grande ----
+const TITULOS_GRAFICOS = {
+  'fluxo': 'Fluxo da triagem', 'estratos': 'Estratos do corpus', 'escore': 'Distribuição do escore',
+  'producao-anual': 'Produção científica por ano', 'periodicos': 'Periódicos', 'paises': 'Países', 'autores': 'Autores',
+  'instituicoes': 'Instituições', 'areas': 'Áreas', 'palavras-chave': 'Palavras-chave', 'tecnologias': 'Tecnologias',
+  'rede-coautoria': 'Rede de coautoria', 'rede-palavras': 'Rede de coocorrência de palavras-chave',
+  'mapa-tematico': 'Mapa temático', 'cocitacao': 'Co-citação', 'tecnologias-ano': 'Evolução das tecnologias por ano',
+  'sobreposicao': 'Obras em comum entre bases (mapa de calor)',
+  'sobreposicao-combinacoes': 'Sobreposição entre bases (UpSet: combinações exatas, cada obra conta uma vez)',
+  'categorias_tecnologicas': 'Categorias tecnológicas (formato do capítulo)', 'mapa_tematico': 'Mapa temático (formato do capítulo)',
+};
+function tituloGrafico(nome) {
+  const base = nome.replace(/\.png$/, ''), chave = base.replace(/^\d+-/, '');
+  const num = (base.match(/^(\d+)-/) || [])[1];
+  return (num ? `${Number(num)}. ` : '') + (TITULOS_GRAFICOS[chave] || chave.replace(/[-_]/g, ' '));
+}
+function figura(u, nome) {
+  const t = tituloGrafico(nome);
+  return `<figure class="fig"><a href="${u}" target="_blank" rel="noopener"><img loading="lazy" src="${u}" alt="${esc(t)}"></a>`
+    + `<figcaption>${esc(t)} · <a href="${u}" target="_blank" rel="noopener">abrir em tamanho grande ↗</a></figcaption></figure>`;
 }
 
 // ---- relatórios: downloads agrupados (os arquivos são gerados pelo pacote Python na execução) ----
