@@ -89,6 +89,13 @@ def sinteticos(tmp_path_factory):
     return sorted(str(p) for p in pathlib.Path(gerar(str(tmp_path_factory.mktemp("s")))).glob("*.csv"))
 
 
+def _acao_exec(pg, acao):
+    """Ações da execução (exceto abrir) ficam no menu "mais ▾" da primeira linha."""
+    pg.locator("#tbExec .mais summary").first.click()
+    pg.locator(f"#tbExec .mais[open] button[data-acao={acao}]").click()
+    expect(pg.locator("#tbExec .mais[open]")).to_have_count(0)
+
+
 def _kpi(pg, rotulo):
     return pg.locator(f".kpi:has(.l:text-is('{rotulo}')) .v").first.text_content()
 
@@ -135,6 +142,17 @@ def test_fluxo_completo_do_dashboard(base, pagina, sinteticos, tmp_path):
     # cada gráfico com título legível e link para abrir em tamanho grande
     expect(pg.locator("#imgs figcaption").first).to_contain_text("1. Fluxo da triagem")
     expect(pg.locator("#imgs figcaption", has_text="Sobreposição entre bases (UpSet")).to_have_count(1)
+    # galeria única: miniaturas de mesmo tamanho, leitura guiada (fatos do pacote Python) e figuras do capítulo marcadas
+    tamanhos = pg.evaluate("() => [...document.querySelectorAll('#imgs .mini')].map(b => b.offsetWidth + 'x' + b.offsetHeight)")
+    assert len(set(tamanhos)) == 1, tamanhos
+    fluxo = pg.locator("#imgs figure.gal").first
+    assert "Nesta execução" in fluxo.text_content() and "registros nas exportações somadas" in fluxo.text_content()
+    expect(pg.locator("#imgs .tag", has_text="formato do capítulo")).to_have_count(2)
+    pg.click("#imgs .mini >> nth=0")
+    expect(pg.locator("#ampliar")).to_be_visible()
+    expect(pg.locator("#ampliar .amp-titulo")).to_have_text("1. Fluxo da triagem")
+    pg.click("#ampliar .amp-fechar")
+    expect(pg.locator("#ampliar")).to_be_hidden()
     # segunda execução, comparação e reprodução
     pg.click("nav >> text=3. Triagem")
     pg.select_option("#tModo", "corrigida")
@@ -149,15 +167,15 @@ def test_fluxo_completo_do_dashboard(base, pagina, sinteticos, tmp_path):
     pg.click("#btCmp")
     pg.wait_for_selector("#cmpOut table")
     assert "Núcleo A em ambos" in pg.text_content("#cmpOut")
-    pg.locator("#tbExec button[data-acao=reexecutar]").first.click()
+    _acao_exec(pg, "reexecutar")
     expect(pg.locator("#cmpOut")).to_contain_text("mesmo corpus (hash)", timeout=180000)
     assert "NÃO" not in pg.text_content("#cmpOut .grid")
     expect(pg.locator("#tbExec tbody tr")).to_have_count(3, timeout=30000)
     expect(pg.locator("#tbExec .tag", has_text="reexecução de")).to_have_count(1)
-    pg.locator("#tbExec button[data-acao=verificar]").first.click()
+    _acao_exec(pg, "verificar")
     expect(pg.locator("#cmpOut")).to_contain_text("resultados íntegros", timeout=60000)
     assert "NÃO" not in pg.text_content("#cmpOut .grid")
-    pg.locator("#tbExec button[data-acao=inventario]").first.click()
+    _acao_exec(pg, "inventario")
     expect(pg.locator("#cmpOut")).to_contain_text("Exportações de origem", timeout=60000)
     # relatórios: links funcionam
     pg.click("nav >> text=7. Relatórios")
@@ -169,7 +187,7 @@ def test_fluxo_completo_do_dashboard(base, pagina, sinteticos, tmp_path):
     # exportar ZIP (download pelo navegador) e restaurar noutro projeto pela interface
     pg.click("nav >> text=6. Execuções")
     with pg.expect_download(timeout=180000) as dl:
-        pg.locator("#tbExec button[data-acao=exportar]").first.click()
+        _acao_exec(pg, "exportar")
     zp = tmp_path / dl.value.suggested_filename
     dl.value.save_as(zp)
     from cientometria.pacote import inspecionar
@@ -201,6 +219,18 @@ def test_triagem_rapida(base, pagina, sinteticos, tmp_path):
     expect(pg.locator("#status")).to_have_text("Concluído.", timeout=180000)
     assert pg.locator("#topTable tbody tr").count() > 0
     assert pg.locator("#nucleoChart").count() == 1
+    # 1ª versão: gráficos do pacote Python (antes em R) e listas de removidos preenchidas, com motivo
+    expect(pg.locator("#plotsTR img")).to_have_count(3)
+    assert pg.locator("#doiRemovedTable tbody tr").count() > 0
+    assert pg.locator("#titleRemovedTable tbody tr").count() > 0
+    assert "Por motivo:" in pg.text_content("#motivosRemocao")
+    pg.click("#plotsTR .mini >> nth=0")
+    expect(pg.locator("#ampliar")).to_be_visible()
+    pg.click("#ampliar .amp-fechar")
+    expect(pg.locator("#ampliar")).to_be_hidden()
+    pg.select_option("#nucleoFilter", "Descarte")
+    assert pg.locator("#topTable tbody tr").count() > 0
+    assert "painel de projetos" in pg.text_content(".versao-antiga")
     # título malicioso + arquivo inválido
     x = tmp_path / "lens-export.csv"
     x.write_text('Title,Publication Year,Abstract,Keywords,Citing Works Count,DOI,Source Title\n'

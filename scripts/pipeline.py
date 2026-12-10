@@ -43,7 +43,8 @@ def main():
     cfg = config_de_parametros(params)
     bases, fontes = carregar_fontes(files, cfg, nomes=payload.get("names") or None)
     res = executar(bases, cfg)
-    saida = resumo(res, fontes=fontes, bases=bases, n_sensibilidade=int(params.get("n_sensibilidade", 2000)))
+    saida = resumo(res, fontes=fontes, bases=bases, n_sensibilidade=int(params.get("n_sensibilidade", 2000)),
+                   graficos=bool(params.get("graficos", True)))
     print(json.dumps(saida, ensure_ascii=False, default=float))
 
 
