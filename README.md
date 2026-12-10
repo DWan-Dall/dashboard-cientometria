@@ -16,6 +16,7 @@ relatórios reproduzíveis — sem depender dos notebooks originais.
 | [ARCHITECTURE.md](ARCHITECTURE.md) | módulos e decisões arquiteturais |
 | [MIGRATION.md](MIGRATION.md) | origem e destino de cada componente dos três repositórios |
 | [docs/AUDITORIA.md](docs/AUDITORIA.md) | inventário, duplicidades e achados da auditoria |
+| [docs/avaliacao/](docs/avaliacao/README.md) | avaliação experimental: deduplicação (P/R/F1), reprodutibilidade, sensibilidade, desempenho, SUS |
 | [TODO.md](TODO.md) | pendências |
 
 ## Três modos (mesmo código, decisões explícitas)

@@ -1,0 +1,977 @@
+{
+ "versao": "0.3.1",
+ "gerado_em": "2026-12-10 20:02 UTC",
+ "dedup": {
+  "registros": 290,
+  "obras": 195,
+  "por_categoria": {
+   "doi_formato": 36,
+   "doi_identico": 40,
+   "preprint_publicado": 16,
+   "preprint_titulo_mudou": 8,
+   "sem_doi_em_uma_base": 20,
+   "titulo_acentos": 10,
+   "titulo_pontuacao_caixa": 20,
+   "titulos_identicos_distintos": 10,
+   "titulos_parecidos_distintos": 20,
+   "triplicata": 30,
+   "unica_com_doi": 60,
+   "unica_sem_doi": 20
+  },
+  "modos": {
+   "original": {
+    "tempo_s": 0.033,
+    "geral": {
+     "pares_verdadeiros": 105,
+     "pares_previstos": 326,
+     "vp": 68,
+     "fp": 258,
+     "fn": 37,
+     "precisao": 0.209,
+     "revocacao": 0.648,
+     "f1": 0.316,
+     "obras": 195,
+     "obras_perdidas": 20,
+     "registros_descartados": 45
+    },
+    "por_categoria": {
+     "doi_formato": {
+      "registros": 36,
+      "pares_verdadeiros": 18,
+      "vp": 10,
+      "fp": 28,
+      "fn": 8,
+      "revocacao": 0.556,
+      "precisao": 0.263,
+      "registros_descartados": 0
+     },
+     "doi_identico": {
+      "registros": 40,
+      "pares_verdadeiros": 20,
+      "vp": 20,
+      "fp": 0,
+      "fn": 0,
+      "revocacao": 1.0,
+      "precisao": 1.0,
+      "registros_descartados": 0
+     },
+     "preprint_publicado": {
+      "registros": 16,
+      "pares_verdadeiros": 8,
+      "vp": 8,
+      "fp": 0,
+      "fn": 0,
+      "revocacao": 1.0,
+      "precisao": 1.0,
+      "registros_descartados": 0
+     },
+     "preprint_titulo_mudou": {
+      "registros": 8,
+      "pares_verdadeiros": 4,
+      "vp": 0,
+      "fp": 0,
+      "fn": 4,
+      "revocacao": 0.0,
+      "precisao": 1.0,
+      "registros_descartados": 0
+     },
+     "sem_doi_em_uma_base": {
+      "registros": 20,
+      "pares_verdadeiros": 10,
+      "vp": 0,
+      "fp": 0,
+      "fn": 10,
+      "revocacao": 0.0,
+      "precisao": 1.0,
+      "registros_descartados": 10
+     },
+     "titulo_acentos": {
+      "registros": 10,
+      "pares_verdadeiros": 5,
+      "vp": 0,
+      "fp": 0,
+      "fn": 5,
+      "revocacao": 0.0,
+      "precisao": 1.0,
+      "registros_descartados": 5
+     },
+     "titulo_pontuacao_caixa": {
+      "registros": 20,
+      "pares_verdadeiros": 10,
+      "vp": 0,
+      "fp": 0,
+      "fn": 10,
+      "revocacao": 0.0,
+      "precisao": 1.0,
+      "registros_descartados": 10
+     },
+     "titulos_identicos_distintos": {
+      "registros": 10,
+      "pares_verdadeiros": 0,
+      "vp": 0,
+      "fp": 5,
+      "fn": 0,
+      "revocacao": 1.0,
+      "precisao": 0.0,
+      "registros_descartados": 0
+     },
+     "titulos_parecidos_distintos": {
+      "registros": 20,
+      "pares_verdadeiros": 0,
+      "vp": 0,
+      "fp": 0,
+      "fn": 0,
+      "revocacao": 1.0,
+      "precisao": 1.0,
+      "registros_descartados": 0
+     },
+     "triplicata": {
+      "registros": 30,
+      "pares_verdadeiros": 30,
+      "vp": 30,
+      "fp": 0,
+      "fn": 0,
+      "revocacao": 1.0,
+      "precisao": 1.0,
+      "registros_descartados": 0
+     },
+     "unica_com_doi": {
+      "registros": 60,
+      "pares_verdadeiros": 0,
+      "vp": 0,
+      "fp": 105,
+      "fn": 0,
+      "revocacao": 1.0,
+      "precisao": 0.0,
+      "registros_descartados": 0
+     },
+     "unica_sem_doi": {
+      "registros": 20,
+      "pares_verdadeiros": 0,
+      "vp": 0,
+      "fp": 0,
+      "fn": 0,
+      "revocacao": 1.0,
+      "precisao": 1.0,
+      "registros_descartados": 20
+     }
+    },
+    "mapeamento_campos": {
+     "ieee": {
+      "title": 0.0,
+      "year": 1.0,
+      "citations": 0.0,
+      "abstract": 1.0
+     },
+     "lens": {
+      "title": 1.0,
+      "year": 1.0,
+      "citations": 1.0,
+      "abstract": 1.0
+     },
+     "scielo": {
+      "title": 1.0,
+      "year": 1.0,
+      "citations": null,
+      "abstract": 1.0
+     },
+     "scopus": {
+      "title": 1.0,
+      "year": 1.0,
+      "citations": 1.0,
+      "abstract": 1.0
+     }
+    },
+    "pares_para_revisao": {
+     "sugeridos": 20,
+     "corretos": 4,
+     "duplicatas_que_restaram": 5,
+     "precisao": 0.2,
+     "revocacao": 0.8
+    }
+   },
+   "variante_exclusao": {
+    "tempo_s": 0.035,
+    "geral": {
+     "pares_verdadeiros": 105,
+     "pares_previstos": 326,
+     "vp": 68,
+     "fp": 258,
+     "fn": 37,
+     "precisao": 0.209,
+     "revocacao": 0.648,
+     "f1": 0.316,
+     "obras": 195,
+     "obras_perdidas": 20,
+     "registros_descartados": 45
+    },
+    "por_categoria": {
+     "doi_formato": {
+      "registros": 36,
+      "pares_verdadeiros": 18,
+      "vp": 10,
+      "fp": 28,
+      "fn": 8,
+      "revocacao": 0.556,
+      "precisao": 0.263,
+      "registros_descartados": 0
+     },
+     "doi_identico": {
+      "registros": 40,
+      "pares_verdadeiros": 20,
+      "vp": 20,
+      "fp": 0,
+      "fn": 0,
+      "revocacao": 1.0,
+      "precisao": 1.0,
+      "registros_descartados": 0
+     },
+     "preprint_publicado": {
+      "registros": 16,
+      "pares_verdadeiros": 8,
+      "vp": 8,
+      "fp": 0,
+      "fn": 0,
+      "revocacao": 1.0,
+      "precisao": 1.0,
+      "registros_descartados": 0
+     },
+     "preprint_titulo_mudou": {
+      "registros": 8,
+      "pares_verdadeiros": 4,
+      "vp": 0,
+      "fp": 0,
+      "fn": 4,
+      "revocacao": 0.0,
+      "precisao": 1.0,
+      "registros_descartados": 0
+     },
+     "sem_doi_em_uma_base": {
+      "registros": 20,
+      "pares_verdadeiros": 10,
+      "vp": 0,
+      "fp": 0,
+      "fn": 10,
+      "revocacao": 0.0,
+      "precisao": 1.0,
+      "registros_descartados": 10
+     },
+     "titulo_acentos": {
+      "registros": 10,
+      "pares_verdadeiros": 5,
+      "vp": 0,
+      "fp": 0,
+      "fn": 5,
+      "revocacao": 0.0,
+      "precisao": 1.0,
+      "registros_descartados": 5
+     },
+     "titulo_pontuacao_caixa": {
+      "registros": 20,
+      "pares_verdadeiros": 10,
+      "vp": 0,
+      "fp": 0,
+      "fn": 10,
+      "revocacao": 0.0,
+      "precisao": 1.0,
+      "registros_descartados": 10
+     },
+     "titulos_identicos_distintos": {
+      "registros": 10,
+      "pares_verdadeiros": 0,
+      "vp": 0,
+      "fp": 5,
+      "fn": 0,
+      "revocacao": 1.0,
+      "precisao": 0.0,
+      "registros_descartados": 0
+     },
+     "titulos_parecidos_distintos": {
+      "registros": 20,
+      "pares_verdadeiros": 0,
+      "vp": 0,
+      "fp": 0,
+      "fn": 0,
+      "revocacao": 1.0,
+      "precisao": 1.0,
+      "registros_descartados": 0
+     },
+     "triplicata": {
+      "registros": 30,
+      "pares_verdadeiros": 30,
+      "vp": 30,
+      "fp": 0,
+      "fn": 0,
+      "revocacao": 1.0,
+      "precisao": 1.0,
+      "registros_descartados": 0
+     },
+     "unica_com_doi": {
+      "registros": 60,
+      "pares_verdadeiros": 0,
+      "vp": 0,
+      "fp": 105,
+      "fn": 0,
+      "revocacao": 1.0,
+      "precisao": 0.0,
+      "registros_descartados": 0
+     },
+     "unica_sem_doi": {
+      "registros": 20,
+      "pares_verdadeiros": 0,
+      "vp": 0,
+      "fp": 0,
+      "fn": 0,
+      "revocacao": 1.0,
+      "precisao": 1.0,
+      "registros_descartados": 20
+     }
+    },
+    "mapeamento_campos": {
+     "ieee": {
+      "title": 0.0,
+      "year": 1.0,
+      "citations": 0.0,
+      "abstract": 1.0
+     },
+     "lens": {
+      "title": 1.0,
+      "year": 1.0,
+      "citations": 1.0,
+      "abstract": 1.0
+     },
+     "scielo": {
+      "title": 1.0,
+      "year": 1.0,
+      "citations": null,
+      "abstract": 1.0
+     },
+     "scopus": {
+      "title": 1.0,
+      "year": 1.0,
+      "citations": 1.0,
+      "abstract": 1.0
+     }
+    },
+    "pares_para_revisao": {
+     "sugeridos": 20,
+     "corretos": 4,
+     "duplicatas_que_restaram": 5,
+     "precisao": 0.2,
+     "revocacao": 0.8
+    }
+   },
+   "corrigida": {
+    "tempo_s": 0.044,
+    "geral": {
+     "pares_verdadeiros": 105,
+     "pares_previstos": 97,
+     "vp": 92,
+     "fp": 5,
+     "fn": 13,
+     "precisao": 0.948,
+     "revocacao": 0.876,
+     "f1": 0.911,
+     "obras": 195,
+     "obras_perdidas": 0,
+     "registros_descartados": 0
+    },
+    "por_categoria": {
+     "doi_formato": {
+      "registros": 36,
+      "pares_verdadeiros": 18,
+      "vp": 18,
+      "fp": 0,
+      "fn": 0,
+      "revocacao": 1.0,
+      "precisao": 1.0,
+      "registros_descartados": 0
+     },
+     "doi_identico": {
+      "registros": 40,
+      "pares_verdadeiros": 20,
+      "vp": 20,
+      "fp": 0,
+      "fn": 0,
+      "revocacao": 1.0,
+      "precisao": 1.0,
+      "registros_descartados": 0
+     },
+     "preprint_publicado": {
+      "registros": 16,
+      "pares_verdadeiros": 8,
+      "vp": 8,
+      "fp": 0,
+      "fn": 0,
+      "revocacao": 1.0,
+      "precisao": 1.0,
+      "registros_descartados": 0
+     },
+     "preprint_titulo_mudou": {
+      "registros": 8,
+      "pares_verdadeiros": 4,
+      "vp": 0,
+      "fp": 0,
+      "fn": 4,
+      "revocacao": 0.0,
+      "precisao": 1.0,
+      "registros_descartados": 0
+     },
+     "sem_doi_em_uma_base": {
+      "registros": 20,
+      "pares_verdadeiros": 10,
+      "vp": 10,
+      "fp": 0,
+      "fn": 0,
+      "revocacao": 1.0,
+      "precisao": 1.0,
+      "registros_descartados": 0
+     },
+     "titulo_acentos": {
+      "registros": 10,
+      "pares_verdadeiros": 5,
+      "vp": 0,
+      "fp": 0,
+      "fn": 5,
+      "revocacao": 0.0,
+      "precisao": 1.0,
+      "registros_descartados": 0
+     },
+     "titulo_pontuacao_caixa": {
+      "registros": 20,
+      "pares_verdadeiros": 10,
+      "vp": 6,
+      "fp": 0,
+      "fn": 4,
+      "revocacao": 0.6,
+      "precisao": 1.0,
+      "registros_descartados": 0
+     },
+     "titulos_identicos_distintos": {
+      "registros": 10,
+      "pares_verdadeiros": 0,
+      "vp": 0,
+      "fp": 5,
+      "fn": 0,
+      "revocacao": 1.0,
+      "precisao": 0.0,
+      "registros_descartados": 0
+     },
+     "titulos_parecidos_distintos": {
+      "registros": 20,
+      "pares_verdadeiros": 0,
+      "vp": 0,
+      "fp": 0,
+      "fn": 0,
+      "revocacao": 1.0,
+      "precisao": 1.0,
+      "registros_descartados": 0
+     },
+     "triplicata": {
+      "registros": 30,
+      "pares_verdadeiros": 30,
+      "vp": 30,
+      "fp": 0,
+      "fn": 0,
+      "revocacao": 1.0,
+      "precisao": 1.0,
+      "registros_descartados": 0
+     },
+     "unica_com_doi": {
+      "registros": 60,
+      "pares_verdadeiros": 0,
+      "vp": 0,
+      "fp": 0,
+      "fn": 0,
+      "revocacao": 1.0,
+      "precisao": 1.0,
+      "registros_descartados": 0
+     },
+     "unica_sem_doi": {
+      "registros": 20,
+      "pares_verdadeiros": 0,
+      "vp": 0,
+      "fp": 0,
+      "fn": 0,
+      "revocacao": 1.0,
+      "precisao": 1.0,
+      "registros_descartados": 0
+     }
+    },
+    "mapeamento_campos": {
+     "ieee": {
+      "title": 1.0,
+      "year": 1.0,
+      "citations": 1.0,
+      "abstract": 1.0
+     },
+     "lens": {
+      "title": 1.0,
+      "year": 1.0,
+      "citations": 1.0,
+      "abstract": 1.0
+     },
+     "scielo": {
+      "title": 1.0,
+      "year": 1.0,
+      "citations": null,
+      "abstract": 1.0
+     },
+     "scopus": {
+      "title": 1.0,
+      "year": 1.0,
+      "citations": 1.0,
+      "abstract": 1.0
+     }
+    },
+    "pares_para_revisao": {
+     "sugeridos": 34,
+     "corretos": 12,
+     "duplicatas_que_restaram": 13,
+     "precisao": 0.353,
+     "revocacao": 0.923
+    }
+   }
+  }
+ },
+ "reprodutibilidade": {
+  "execucoes": [
+   {
+    "PYTHONHASHSEED": "0",
+    "TZ": "UTC",
+    "id": "31566b676355"
+   },
+   {
+    "PYTHONHASHSEED": "4242",
+    "TZ": "America/Sao_Paulo",
+    "id": "5ac727c1ac89"
+   }
+  ],
+  "contagens_identicas": true,
+  "estratos_identicos": true,
+  "hash_corpus_identico": true,
+  "ranking_identico": true,
+  "n_ranking": 127,
+  "arquivos": 71,
+  "arquivos_identicos": 45,
+  "arquivos_diferentes": {
+   "bibliometria/coocorrencia_clusters.csv": "mesmo conteúdo (mesma partição e mesmos números); muda só a ordem de termos empatados dentro de um agrupamento e, com ela, o rótulo (3 primeiros termos) — achado 16",
+   "bibliometria/coocorrencia_componentes.csv": "mesmo conteúdo (mesma partição e mesmos números); muda só a ordem de termos empatados dentro de um agrupamento e, com ela, o rótulo (3 primeiros termos) — achado 16",
+   "bibliometria/coocorrencia_mapa_tematico.csv": "mesmo conteúdo (mesma partição e mesmos números); muda só a ordem de termos empatados dentro de um agrupamento e, com ela, o rótulo (3 primeiros termos) — achado 16",
+   "graficos/01-fluxo.png": "imagem/PDF: rodapé com o ID da execução (e metadados de data no PDF)",
+   "graficos/02-estratos.png": "imagem/PDF: rodapé com o ID da execução (e metadados de data no PDF)",
+   "graficos/03-escore.png": "imagem/PDF: rodapé com o ID da execução (e metadados de data no PDF)",
+   "graficos/04-producao-anual.png": "imagem/PDF: rodapé com o ID da execução (e metadados de data no PDF)",
+   "graficos/10-palavras-chave.png": "imagem/PDF: rodapé com o ID da execução (e metadados de data no PDF)",
+   "graficos/11-tecnologias.png": "imagem/PDF: rodapé com o ID da execução (e metadados de data no PDF)",
+   "graficos/13-rede-palavras.png": "imagem/PDF: rodapé com o ID da execução (e metadados de data no PDF)",
+   "graficos/14-mapa-tematico.png": "imagem/PDF: rodapé com o ID da execução (e metadados de data no PDF)",
+   "graficos/16-tecnologias-ano.png": "imagem/PDF: rodapé com o ID da execução (e metadados de data no PDF)",
+   "graficos/17-sobreposicao.png": "imagem/PDF: rodapé com o ID da execução (e metadados de data no PDF)",
+   "graficos/18-sobreposicao-combinacoes.png": "imagem/PDF: rodapé com o ID da execução (e metadados de data no PDF)",
+   "manifesto.json": "registro de procedência: ID, data/hora e caminhos da execução (por definição únicos)",
+   "relatorios/csv/bib_cap_mapa_tematico.csv": "mesmo conteúdo (mesma partição e mesmos números); muda só a ordem de termos empatados dentro de um agrupamento e, com ela, o rótulo (3 primeiros termos) — achado 16",
+   "relatorios/csv/bib_coocorrencia_clusters.csv": "mesmo conteúdo (mesma partição e mesmos números); muda só a ordem de termos empatados dentro de um agrupamento e, com ela, o rótulo (3 primeiros termos) — achado 16",
+   "relatorios/csv/bib_coocorrencia_componentes.csv": "mesmo conteúdo (mesma partição e mesmos números); muda só a ordem de termos empatados dentro de um agrupamento e, com ela, o rótulo (3 primeiros termos) — achado 16",
+   "relatorios/csv/bib_coocorrencia_mapa_tematico.csv": "mesmo conteúdo (mesma partição e mesmos números); muda só a ordem de termos empatados dentro de um agrupamento e, com ela, o rótulo (3 primeiros termos) — achado 16",
+   "relatorios/csv/procedencia.csv": "registro de procedência: ID, data/hora e caminhos da execução (por definição únicos)",
+   "relatorios/figuras_capitulo/categorias_tecnologicas.png": "imagem/PDF: rodapé com o ID da execução (e metadados de data no PDF)",
+   "relatorios/figuras_capitulo/mapa_tematico.csv": "mesmo conteúdo (mesma partição e mesmos números); muda só a ordem de termos empatados dentro de um agrupamento e, com ela, o rótulo (3 primeiros termos) — achado 16",
+   "relatorios/figuras_capitulo/mapa_tematico.png": "imagem/PDF: rodapé com o ID da execução (e metadados de data no PDF)",
+   "relatorios/relatorio.pdf": "imagem/PDF: rodapé com o ID da execução (e metadados de data no PDF)",
+   "relatorios/relatorio_metodologico.md": "registro de procedência: ID, data/hora e caminhos da execução (por definição únicos)",
+   "relatorios/resultados.xlsx": "planilha: aba de procedência com ID/data da execução e metadados de data do XLSX"
+  },
+  "dados_identicos": [
+   "bibliometria/cobertura.csv",
+   "bibliometria/coocorrencia_arestas.csv",
+   "bibliometria/coocorrencia_frequencia.csv",
+   "bibliometria/coocorrencia_normalizacao.csv",
+   "bibliometria/estratos.csv",
+   "bibliometria/producao_anual.csv",
+   "bibliometria/scores_por_ano.csv",
+   "bibliometria/sobreposicao_bases_combinacoes.csv",
+   "bibliometria/sobreposicao_bases_matriz.csv",
+   "bibliometria/sobreposicao_bases_por_base.csv",
+   "bibliometria/sobreposicao_bases_por_numero_de_bases.csv",
+   "bibliometria/tecnologias_frequencia.csv",
+   "bibliometria/tecnologias_percentual_por_ano.csv",
+   "bibliometria/tecnologias_por_ano.csv",
+   "bibliometria/tecnologias_reconciliacao.csv",
+   "consolidado.csv",
+   "contagens.json",
+   "corpus.csv",
+   "diagnosticos/campos.csv",
+   "diagnosticos/diagnosticos.json",
+   "diagnosticos/duplicatas_para_revisao.csv",
+   "diagnosticos/limitacoes.json",
+   "relatorios/csv/bib_cap_categorias_tecnologicas.csv",
+   "relatorios/csv/bib_cobertura.csv",
+   "relatorios/csv/bib_coocorrencia_arestas.csv",
+   "relatorios/csv/bib_coocorrencia_frequencia.csv",
+   "relatorios/csv/bib_coocorrencia_normalizacao.csv",
+   "relatorios/csv/bib_estratos.csv",
+   "relatorios/csv/bib_producao_anual.csv",
+   "relatorios/csv/bib_scores_por_ano.csv",
+   "relatorios/csv/bib_sobreposicao_bases_combinacoes.csv",
+   "relatorios/csv/bib_sobreposicao_bases_matriz.csv",
+   "relatorios/csv/bib_sobreposicao_bases_por_base.csv",
+   "relatorios/csv/bib_sobreposicao_bases_por_numero_de_bases.csv",
+   "relatorios/csv/bib_tecnologias_frequencia.csv",
+   "relatorios/csv/bib_tecnologias_percentual_por_ano.csv",
+   "relatorios/csv/bib_tecnologias_por_ano.csv",
+   "relatorios/csv/bib_tecnologias_reconciliacao.csv",
+   "relatorios/csv/contagens.csv",
+   "relatorios/csv/corpus.csv",
+   "relatorios/csv/estratos.csv",
+   "relatorios/csv/nucleo_a.csv",
+   "relatorios/csv/procedencia_fontes.csv",
+   "relatorios/figuras_capitulo/categorias_tecnologicas.csv",
+   "relatorios/parametros.json"
+  ]
+ },
+ "mutacoes": [
+  {
+   "mutacao": "original",
+   "etapa_alvo": "—",
+   "primeira_etapa_alterada": "nenhuma",
+   "registros": 923,
+   "apos_doi": 447,
+   "unicos": 419,
+   "candidatos_antes_da_exclusao": 277,
+   "corpus": 127,
+   "Núcleo A": 3,
+   "Núcleo B": 19,
+   "Periférico": 56,
+   "Descarte": 49
+  },
+  {
+   "mutacao": "variante_exclusao (modo)",
+   "etapa_alvo": "exclusão",
+   "primeira_etapa_alterada": "corpus",
+   "registros": 0,
+   "apos_doi": 0,
+   "unicos": 0,
+   "candidatos_antes_da_exclusao": 0,
+   "corpus": 34,
+   "Núcleo A": 0,
+   "Núcleo B": -12,
+   "Periférico": 11,
+   "Descarte": 35
+  },
+  {
+   "mutacao": "corrigida (modo)",
+   "etapa_alvo": "várias",
+   "primeira_etapa_alterada": "apos_doi",
+   "registros": 0,
+   "apos_doi": 124,
+   "unicos": 151,
+   "candidatos_antes_da_exclusao": 109,
+   "corpus": 84,
+   "Núcleo A": 1,
+   "Núcleo B": -10,
+   "Periférico": 31,
+   "Descarte": 62
+  },
+  {
+   "mutacao": "mapeamento_tolerante",
+   "etapa_alvo": "leitura",
+   "primeira_etapa_alterada": "unicos",
+   "registros": 0,
+   "apos_doi": 0,
+   "unicos": 27,
+   "candidatos_antes_da_exclusao": 21,
+   "corpus": 8,
+   "Núcleo A": 0,
+   "Núcleo B": 0,
+   "Periférico": 6,
+   "Descarte": 2
+  },
+  {
+   "mutacao": "normalizar_doi",
+   "etapa_alvo": "deduplicação DOI",
+   "primeira_etapa_alterada": "nenhuma",
+   "registros": 0,
+   "apos_doi": 0,
+   "unicos": 0,
+   "candidatos_antes_da_exclusao": 0,
+   "corpus": 0,
+   "Núcleo A": 0,
+   "Núcleo B": 0,
+   "Periférico": 0,
+   "Descarte": 0
+  },
+  {
+   "mutacao": "manter_sem_doi",
+   "etapa_alvo": "deduplicação DOI",
+   "primeira_etapa_alterada": "apos_doi",
+   "registros": 0,
+   "apos_doi": 124,
+   "unicos": 113,
+   "candidatos_antes_da_exclusao": 78,
+   "corpus": 26,
+   "Núcleo A": 1,
+   "Núcleo B": 3,
+   "Periférico": 15,
+   "Descarte": 7
+  },
+  {
+   "mutacao": "sem o termo de exclusão 'dam'",
+   "etapa_alvo": "exclusão",
+   "primeira_etapa_alterada": "corpus",
+   "registros": 0,
+   "apos_doi": 0,
+   "unicos": 0,
+   "candidatos_antes_da_exclusao": 0,
+   "corpus": 57,
+   "Núcleo A": 0,
+   "Núcleo B": -11,
+   "Periférico": 25,
+   "Descarte": 43
+  },
+  {
+   "mutacao": "cortes +5",
+   "etapa_alvo": "estratos",
+   "primeira_etapa_alterada": "Núcleo B",
+   "registros": 0,
+   "apos_doi": 0,
+   "unicos": 0,
+   "candidatos_antes_da_exclusao": 0,
+   "corpus": 0,
+   "Núcleo A": 0,
+   "Núcleo B": -8,
+   "Periférico": -7,
+   "Descarte": 15
+  },
+  {
+   "mutacao": "peso de citações +15%",
+   "etapa_alvo": "escore/estratos",
+   "primeira_etapa_alterada": "Núcleo B",
+   "registros": 0,
+   "apos_doi": 0,
+   "unicos": 0,
+   "candidatos_antes_da_exclusao": 0,
+   "corpus": 0,
+   "Núcleo A": 0,
+   "Núcleo B": -4,
+   "Periférico": -4,
+   "Descarte": 8
+  }
+ ],
+ "sensibilidade": {
+  "origem": "sintético (gerador de tests/sinteticos.py, n=1500, seed=11)",
+  "estratos": {
+   "Núcleo A": 3,
+   "Núcleo B": 30,
+   "Periférico": 96,
+   "Descarte": 88
+  },
+  "tempo_s": 4.5,
+  "estabilidade_ranking": {
+   "n": 10000,
+   "faixa": 0.15,
+   "seed": 42,
+   "n_corpus": 217,
+   "spearman": {
+    "media": 0.9978862866729341,
+    "p05": 0.9937627459419974,
+    "min": 0.9894926168222653
+   },
+   "kendall_tau_b": {
+    "media": 0.9727639547298741,
+    "p05": 0.9455733504163997,
+    "min": 0.9257740764467222,
+    "n": 1000
+   },
+   "retencao_topk": {
+    "10": {
+     "media": 0.9668100000000001,
+     "p05": 0.9,
+     "min": 0.8,
+     "fracao_100pct": 0.6849
+    },
+    "13": {
+     "media": 0.9665153846153848,
+     "p05": 0.8461538461538461,
+     "min": 0.8461538461538461,
+     "fracao_100pct": 0.647
+    },
+    "50": {
+     "media": 0.988626,
+     "p05": 0.96,
+     "min": 0.96,
+     "fracao_100pct": 0.5032
+    },
+    "100": {
+     "media": 0.971591,
+     "p05": 0.94,
+     "min": 0.92,
+     "fracao_100pct": 0.15
+    }
+   }
+  },
+  "nucleo_a": {
+   "k_referencia": 3,
+   "n": 10000,
+   "seed": 42,
+   "uniforme_15": {
+    "ranking_media": 3.0,
+    "ranking_min": 3,
+    "ranking_todos": 1.0,
+    "ranking_ge_k_menos_2": 1.0,
+    "corte_media": 3.0,
+    "corte_todos": 1.0,
+    "tamanho_nucleo_min": 3,
+    "tamanho_nucleo_max": 3
+   },
+   "dirichlet_5": {
+    "ranking_media": 1.8949,
+    "ranking_min": 0,
+    "ranking_todos": 0.406,
+    "ranking_ge_k_menos_2": 0.9578,
+    "corte_media": 2.4378,
+    "corte_todos": 0.5929,
+    "tamanho_nucleo_min": 1,
+    "tamanho_nucleo_max": 118
+   },
+   "pesos_iguais": {
+    "ranking": 2,
+    "corte": 3,
+    "tamanho_nucleo": 10
+   },
+   "um_por_vez_15": [
+    [
+     3,
+     3,
+     3
+    ],
+    [
+     3,
+     3,
+     3
+    ],
+    [
+     3,
+     3,
+     3
+    ],
+    [
+     3,
+     3,
+     3
+    ],
+    [
+     3,
+     3,
+     3
+    ],
+    [
+     3,
+     3,
+     3
+    ],
+    [
+     3,
+     3,
+     3
+    ],
+    [
+     3,
+     3,
+     3
+    ]
+   ]
+  }
+ },
+ "desempenho": {
+  "maquina": {
+   "python": "3.13.18",
+   "cpu": 4,
+   "sistema": "Linux-6.18.44-fc-v1478-x86_64-with-glibc2.39"
+  },
+  "medidas": [
+   {
+    "alvo": 1000,
+    "maior_bloco_revisao": 110,
+    "registros_em_blocos_ignorados": 0,
+    "registros": 1000,
+    "unicos": 633,
+    "corpus": 328,
+    "tempos_s": {
+     "leitura": 0.027,
+     "triagem": 0.145,
+     "bibliometria": 0.666,
+     "pares_duvidosos": 0.04
+    },
+    "total_s": 0.878,
+    "memoria_pico_mb": 117.7
+   },
+   {
+    "alvo": 10000,
+    "maior_bloco_revisao": 1053,
+    "registros_em_blocos_ignorados": 0,
+    "registros": 10000,
+    "unicos": 6219,
+    "corpus": 3310,
+    "tempos_s": {
+     "leitura": 0.095,
+     "triagem": 0.668,
+     "bibliometria": 3.262,
+     "pares_duvidosos": 0.57
+    },
+    "total_s": 4.595,
+    "memoria_pico_mb": 394.5
+   },
+   {
+    "alvo": 16845,
+    "maior_bloco_revisao": 1770,
+    "registros_em_blocos_ignorados": 0,
+    "registros": 16845,
+    "unicos": 10451,
+    "corpus": 5550,
+    "tempos_s": {
+     "leitura": 0.157,
+     "triagem": 1.12,
+     "bibliometria": 5.503,
+     "pares_duvidosos": 1.494
+    },
+    "total_s": 8.274,
+    "memoria_pico_mb": 603.5
+   },
+   {
+    "alvo": 50000,
+    "maior_bloco_revisao": 5210,
+    "registros_em_blocos_ignorados": 10329,
+    "registros": 50000,
+    "unicos": 30922,
+    "corpus": 16395,
+    "tempos_s": {
+     "leitura": 0.471,
+     "triagem": 3.19,
+     "bibliometria": 16.284,
+     "pares_duvidosos": 2.463
+    },
+    "total_s": 22.408,
+    "memoria_pico_mb": 1611.3
+   }
+  ]
+ },
+ "consistencia": {
+  "producao_anual_igual": true,
+  "arestas_coocorrencia": {
+   "sistema": 120,
+   "referencia": 120,
+   "iguais": true
+  },
+  "louvain": {
+   "nos": 21,
+   "ari_mesma_semente": 1.0,
+   "ari_outras_20_sementes": {
+    "media": 0.421,
+    "min": 0.179
+   }
+  },
+  "callon_diferenca_maxima": 0.0,
+  "bibliometrix": "não executado: R/bibliometrix indisponível neste ambiente"
+ }
+}
