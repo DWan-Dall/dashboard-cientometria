@@ -268,4 +268,56 @@ if (!defined('CIENTOMETRIA_SEGURANCA')) {
     if ($txt !== false && preg_match('/^APP_NOME\s*=\s*"([^"\\\r\n]{1,80})"/m', $txt, $m)) $nome = $m[1];
     return $nome;
   }
+
+  // Tema claro/escuro da interface (só apresentação; não toca em dados nem na triagem).
+  // Padrão: preferência do sistema (prefers-color-scheme). A escolha manual fica no localStorage
+  // do navegador ("tema": claro | escuro; ausente = automático). Script com nonce, sem handler inline.
+  function seg_tema_cabecalho() {
+    $escuro = '--bg:#0f172a; --bg2:#020617; --nav:#0b1220; --card:#111827; --card-a:rgba(17,24,39,.9);'
+      . ' --borda:#243041; --borda2:#1f2937; --muted:#94a3b8; --text:#e5e7eb; --text2:#cbd5e1;'
+      . ' --campo:#0b1220; --realce:#1e293b; --desab:#475569; --btn:#0ea5e9; --btn-texto:#06202d;'
+      . ' --aviso-bg:#1f1a0b; --erro-bg:#200b0b; --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444; --accent:#38bdf8;'
+      . ' --nA:#86efac; --nB:#7dd3fc; --nP:#fcd34d; --nD:#fca5a5; --sombra:0 10px 30px rgba(0,0,0,.2); color-scheme:dark;';
+    $claro = '--bg:#f8fafc; --bg2:#eef2f7; --nav:#ffffff; --card:#ffffff; --card-a:#ffffff;'
+      . ' --borda:#cbd5e1; --borda2:#e2e8f0; --muted:#475569; --text:#0f172a; --text2:#334155;'
+      . ' --campo:#ffffff; --realce:#e0f2fe; --desab:#94a3b8; --btn:#0284c7; --btn-texto:#ffffff;'
+      . ' --aviso-bg:#fef3c7; --erro-bg:#fee2e2; --ok:#15803d; --warn:#b45309; --bad:#b91c1c; --accent:#0369a1;'
+      . ' --nA:#166534; --nB:#075985; --nP:#92400e; --nD:#991b1b; --sombra:0 2px 8px rgba(15,23,42,.08); color-scheme:light;';
+    echo "<style>\n:root { $escuro }\n"
+      . "@media (prefers-color-scheme: light) { :root:not([data-tema=\"escuro\"]) { $claro } }\n"
+      . ":root[data-tema=\"claro\"] { $claro }\n"
+      . ".tema-btn { background:none; border:1px solid var(--borda); color:var(--muted); border-radius:8px;"
+      . " padding:5px 9px; font-size:12px; cursor:pointer; }\n</style>\n";
+    $n = htmlspecialchars(seg_nonce(), ENT_QUOTES);
+    echo <<<JS
+<script nonce="$n">
+(function () {
+  var ROT = {auto: 'Tema: automático', claro: 'Tema: claro', escuro: 'Tema: escuro'};
+  var PROX = {auto: 'claro', claro: 'escuro', escuro: 'auto'};
+  function ler() { try { var t = localStorage.getItem('tema'); return (t === 'claro' || t === 'escuro') ? t : 'auto'; } catch (e) { return 'auto'; } }
+  function aplicar(t) {
+    if (t === 'auto') document.documentElement.removeAttribute('data-tema');
+    else document.documentElement.setAttribute('data-tema', t);
+    document.querySelectorAll('.tema-btn').forEach(function (b) { b.textContent = ROT[t]; b.dataset.tema = t; });
+    document.dispatchEvent(new CustomEvent('temamudou'));
+  }
+  aplicar(ler());
+  document.addEventListener('DOMContentLoaded', function () {
+    aplicar(ler());
+    document.querySelectorAll('.tema-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var t = PROX[ler()];
+        try { if (t === 'auto') localStorage.removeItem('tema'); else localStorage.setItem('tema', t); } catch (e) {}
+        aplicar(t);
+      });
+    });
+  });
+})();
+</script>
+
+JS;
+  }
+  function seg_tema_botao() {
+    return '<button type="button" class="tema-btn" title="Alternar tema: automático (preferência do sistema) → claro → escuro">Tema: automático</button>';
+  }
 }

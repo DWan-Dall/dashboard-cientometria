@@ -209,3 +209,35 @@ def test_triagem_rapida(base, pagina, sinteticos, tmp_path):
     pg.click("#runBtn")
     expect(pg.locator("#status")).to_contain_text("bytes nulos", timeout=60000)
     assert [e for e in pg.erros if "422" not in e] == []      # o 422 esperado aparece como erro de rede no console
+
+
+@pytest.mark.parametrize("caminho", ["/", "/triagem_rapida.php"])
+def test_tema_segue_o_sistema_e_alterna_manualmente(base, navegador, caminho):
+    """Tema claro/escuro: padrão = preferência do sistema; o botão alterna e a escolha persiste.
+    Só apresentação (CSS); nenhum handler inline e nenhum erro/violação de CSP."""
+    fundo = "() => getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()"
+    for esquema, esperado in (("light", "#f8fafc"), ("dark", "#0f172a")):
+        ctx = navegador.new_context(color_scheme=esquema)
+        pg = ctx.new_page()
+        erros = []
+        pg.on("pageerror", lambda e, erros=erros: erros.append(str(e)))
+        pg.on("console", lambda m, erros=erros: erros.append(m.text) if m.type == "error" else None)
+        pg.goto(base + caminho)
+        assert pg.evaluate(fundo) == esperado
+        botao = pg.locator(".tema-btn")
+        expect(botao).to_have_text("Tema: automático")
+        assert botao.get_attribute("onclick") is None
+        botao.click()
+        expect(botao).to_have_text("Tema: claro")
+        assert pg.evaluate(fundo) == "#f8fafc"
+        botao.click()
+        expect(botao).to_have_text("Tema: escuro")
+        assert pg.evaluate(fundo) == "#0f172a"
+        pg.reload()  # a escolha manual persiste (localStorage)
+        expect(pg.locator(".tema-btn")).to_have_text("Tema: escuro")
+        assert pg.evaluate(fundo) == "#0f172a"
+        pg.locator(".tema-btn").click()  # volta ao automático
+        expect(pg.locator(".tema-btn")).to_have_text("Tema: automático")
+        assert pg.evaluate(fundo) == esperado
+        assert erros == []
+        ctx.close()

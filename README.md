@@ -118,6 +118,11 @@ Abra http://localhost:8000. Seções: **Projetos → Importação e diagnóstico
 Análises bibliométricas → Execuções e comparação → Relatórios**. A página `triagem_rapida.php` faz uma triagem
 avulsa, sem projeto. Os projetos ficam em `./projetos` (ou em `$CIENTOMETRIA_PROJETOS`), fora do Git.
 
+Tema claro/escuro: por padrão segue a preferência do sistema operacional/navegador; o botão **Tema** (no menu
+lateral e no topo da triagem rápida) alterna automático → claro → escuro, e a escolha fica salva no navegador.
+Para capturas de tela em artigos, o tema claro costuma imprimir melhor. É só apresentação: não altera dados nem
+resultados.
+
 Com Docker (R opcional: `--build-arg COM_R=1`; a porta fica só em 127.0.0.1 do host):
 
 ```bash

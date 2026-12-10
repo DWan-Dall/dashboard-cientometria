@@ -6,46 +6,45 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="csrf-token" content="<?= htmlspecialchars($csrf, ENT_QUOTES) ?>" />
 <title><?= htmlspecialchars(seg_app_nome(), ENT_QUOTES) ?></title>
+<?php seg_tema_cabecalho(); ?>
 <style>
-  :root { --bg:#0f172a; --card:#111827; --borda:#243041; --muted:#94a3b8; --text:#e5e7eb;
-          --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444; --accent:#38bdf8; }
   * { box-sizing: border-box; }
   body { margin:0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-         background: linear-gradient(180deg,#020617,#0f172a); color:var(--text); }
+         background: linear-gradient(180deg,var(--bg2),var(--bg)); color:var(--text); }
   .app { display:grid; grid-template-columns: 240px 1fr; min-height:100vh; }
-  nav { background:#0b1220; border-right:1px solid var(--borda); padding:16px 10px; position:sticky; top:0; height:100vh; overflow:auto; }
+  nav { background:var(--nav); border-right:1px solid var(--borda); padding:16px 10px; position:sticky; top:0; height:100vh; overflow:auto; }
   nav h1 { font-size:16px; margin:4px 8px 4px; }
   nav .proj { font-size:12px; color:var(--muted); margin:0 8px 14px; min-height:16px; }
   nav button { display:block; width:100%; text-align:left; background:none; border:0; color:var(--text);
                padding:9px 10px; border-radius:8px; cursor:pointer; font-size:14px; }
-  nav button.ativo { background:#1e293b; color:var(--accent); }
-  nav button:disabled { color:#475569; cursor:not-allowed; }
+  nav button.ativo { background:var(--realce); color:var(--accent); }
+  nav button:disabled { color:var(--desab); cursor:not-allowed; }
   nav a { display:block; color:var(--muted); font-size:12px; margin:18px 10px 0; }
   main { padding:20px 24px 80px; max-width:1300px; }
-  .card { background:rgba(17,24,39,.9); border:1px solid #1f2937; border-radius:14px; padding:16px; margin-bottom:16px; }
+  .card { background:var(--card-a); border:1px solid var(--borda2); border-radius:14px; padding:16px; margin-bottom:16px; }
   h2 { margin:0 0 12px; font-size:20px; } h3 { margin:14px 0 8px; font-size:15px; }
   p, .small { color:var(--muted); font-size:13px; }
   .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
-  .kpi { padding:10px; border-radius:10px; background:#0b1220; border:1px solid var(--borda); }
+  .kpi { padding:10px; border-radius:10px; background:var(--campo); border:1px solid var(--borda); }
   .kpi .l { color:var(--muted); font-size:12px; } .kpi .v { font-size:24px; font-weight:700; }
-  .btn { background:#0ea5e9; color:#06202d; border:0; border-radius:9px; font-weight:700; padding:8px 13px; cursor:pointer; }
-  .btn.sec { background:#1e293b; color:var(--text); border:1px solid var(--borda); }
+  .btn { background:var(--btn); color:var(--btn-texto); border:0; border-radius:9px; font-weight:700; padding:8px 13px; cursor:pointer; }
+  .btn.sec { background:var(--realce); color:var(--text); border:1px solid var(--borda); }
   .btn:disabled { opacity:.5; cursor:not-allowed; }
-  input, select, textarea { background:#0b1220; color:var(--text); border:1px solid var(--borda); border-radius:8px; padding:7px; font:inherit; }
-  label { font-size:13px; color:#cbd5e1; }
+  input, select, textarea { background:var(--campo); color:var(--text); border:1px solid var(--borda); border-radius:8px; padding:7px; font:inherit; }
+  label { font-size:13px; color:var(--text2); }
   .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:8px 0; }
   table { width:100%; border-collapse:collapse; font-size:12.5px; }
-  th, td { border-bottom:1px solid #1f2937; padding:6px; text-align:left; vertical-align:top; }
-  th { color:#cbd5e1; position:sticky; top:0; background:#111827; }
-  .tabela { max-height:420px; overflow:auto; border:1px solid #1f2937; border-radius:10px; }
-  .aviso { border-left:4px solid var(--warn); background:#1f1a0b; padding:10px 12px; border-radius:8px; font-size:13px; margin:10px 0; }
-  .erro { border-left:4px solid var(--bad); background:#200b0b; padding:10px 12px; border-radius:8px; font-size:13px; }
+  th, td { border-bottom:1px solid var(--borda2); padding:6px; text-align:left; vertical-align:top; }
+  th { color:var(--text2); position:sticky; top:0; background:var(--card); }
+  .tabela { max-height:420px; overflow:auto; border:1px solid var(--borda2); border-radius:10px; }
+  .aviso { border-left:4px solid var(--warn); background:var(--aviso-bg); padding:10px 12px; border-radius:8px; font-size:13px; margin:10px 0; }
+  .erro { border-left:4px solid var(--bad); background:var(--erro-bg); padding:10px 12px; border-radius:8px; font-size:13px; }
   .okb { color:var(--ok); } .badb { color:var(--bad); }
-  .tag { display:inline-block; padding:2px 7px; border-radius:99px; background:#1e293b; font-size:11px; margin-right:4px; }
+  .tag { display:inline-block; padding:2px 7px; border-radius:99px; background:var(--realce); font-size:11px; margin-right:4px; }
   .imgs { display:grid; grid-template-columns:repeat(auto-fill,minmax(420px,1fr)); gap:12px; }
   .imgs img { width:100%; background:white; border-radius:8px; }
   .secao { display:none; } .secao.ativa { display:block; }
-  pre { white-space:pre-wrap; font-size:12px; background:#0b1220; padding:10px; border-radius:8px; }
+  pre { white-space:pre-wrap; font-size:12px; background:var(--campo); padding:10px; border-radius:8px; }
   @media (max-width: 800px) { .app { grid-template-columns:1fr; } nav { position:static; height:auto; } }
 </style>
 </head>
@@ -53,6 +52,7 @@
 <div class="app">
   <nav>
     <h1><?= htmlspecialchars(seg_app_nome(), ENT_QUOTES) ?></h1>
+    <div style="margin:0 8px 10px"><?= seg_tema_botao() ?></div>
     <div class="proj" id="projAtual">nenhum projeto aberto</div>
     <button data-s="projetos" class="ativo">1. Projetos</button>
     <button data-s="importacao" data-p>2. Importação e diagnóstico</button>
