@@ -53,6 +53,8 @@
   .colmenu label { display:block; padding:3px 0; color:var(--text); white-space:nowrap; }
   .colmenu .btn { margin-top:6px; }
   .acoes-exec { white-space:nowrap; }
+  #filtroEstrato { gap:6px; margin:6px 0 10px; }
+  #filtroEstrato .btn.ativo { background:var(--accent); color:var(--btn-texto); border-color:var(--accent); }
   .mais { display:inline-block; position:relative; }
   .mais summary { list-style:none; display:inline-block; }
   .mais summary::-webkit-details-marker { display:none; }
@@ -462,8 +464,9 @@ function mostrarExecucao(j) {
     h += '<h3>Alterações em relação à receita</h3>' + tabela(Object.entries(m.alteracoes_em_relacao_a_receita).map(([k, v]) => ({parametro: k, receita: v.receita, usado: v.usado})));
   h += '<h3>Fontes (ordem de processamento)</h3>' + tabela(m.fontes.map(f => ({arquivo: f.arquivo, base: f.rotulo, registros: f.registros, sha256: f.sha256.slice(0, 16) + '…', avisos: f.avisos.join('; ')})));
   h += '<h3>Corpus ordenado pelo escore</h3>' + '<p class="small">Colunas ocultas aqui continuam em todas as exportações (planilha, CSV, PDF, ZIP).</p>'
-    + tabela(j.corpus || [], null, {title: tituloComFaixa}, ['fascia']) + '</div>';
+    + '<div class="row" id="filtroEstrato" role="group" aria-label="Filtrar por estrato"></div><div id="corpusTab"></div></div>';
   $('triagemOut').innerHTML = h;
+  renderCorpus(j.corpus || [], '');
   // robustez
   const d = j.diagnosticos || {};
   let r = '<h3>Perdas no fluxo</h3>' + kpis(d.perdas_no_fluxo || {}) + '<h3>Exclusão por trecho de texto (dam ⊂ damage)</h3>' + kpis(d.exclusao_por_trecho || {});
@@ -490,6 +493,19 @@ function mostrarExecucao(j) {
       + 'use <b>Reexecutar</b> em “6. Execuções e comparação” para criar uma nova execução (novo ID, mesmos arquivos e parâmetros) '
       + 'com as figuras. Também não há figura quando faltam dados para ela (ex.: sem palavras-chave).' : '';
   $('relOut').innerHTML = relatorios(j.relatorios || [], url, m);
+}
+
+// ---- corpus: filtro por estrato (só exibição; os estratos vêm prontos do pacote Python) ----
+const ESTRATOS = ['Núcleo A', 'Núcleo B', 'Periférico', 'Descarte'];
+function renderCorpus(linhas, filtro) {
+  const n = e => linhas.filter(r => r.fascia === e).length;
+  $('filtroEstrato').innerHTML = [['', `Todos (${fmt(linhas.length)})`]].concat(ESTRATOS.map(e => [e, `${e} (${fmt(n(e))})`]))
+    .map(([v, t]) => `<button type="button" class="btn sec${v === filtro ? ' ativo' : ''}" aria-pressed="${v === filtro}" data-estrato="${esc(v)}">${esc(t)}</button>`).join(' ');
+  $('filtroEstrato').onclick = ev => {
+    const b = ev.target.closest('button[data-estrato]');
+    if (b) renderCorpus(linhas, b.dataset.estrato);
+  };
+  $('corpusTab').innerHTML = tabela(filtro ? linhas.filter(r => r.fascia === filtro) : linhas, null, {title: tituloComFaixa}, ['fascia']);
 }
 
 // ---- gráficos: título legível + link para abrir em tamanho grande ----

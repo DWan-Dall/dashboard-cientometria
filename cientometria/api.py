@@ -36,7 +36,8 @@ def _tabela(df: pd.DataFrame, limite=200):
     return json.loads(df.head(limite).to_json(orient="records", force_ascii=False, default_handler=str))
 
 
-def _resultado_execucao(p: Projeto, id_: str, limite_top: int = 500) -> dict:
+def _resultado_execucao(p: Projeto, id_: str, limite_top: int = 50000) -> dict:
+    # corpus inteiro (todos os estratos); o teto só protege contra arquivos anômalos
     pasta = p.pasta_execucao(id_)
     man = json.loads((pasta / "manifesto.json").read_text(encoding="utf-8"))
     out = {"manifesto": man, "pasta": pasta.name}
