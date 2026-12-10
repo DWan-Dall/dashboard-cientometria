@@ -201,6 +201,18 @@ def test_triagem_rapida(base, pagina, sinteticos, tmp_path):
     expect(pg.locator("#status")).to_have_text("Concluído.", timeout=180000)
     assert pg.locator("#topTable tbody tr").count() > 0
     assert pg.locator("#nucleoChart").count() == 1
+    # 1ª versão: gráficos do pacote Python (antes em R) e listas de removidos preenchidas, com motivo
+    expect(pg.locator("#plotsTR img")).to_have_count(3)
+    assert pg.locator("#doiRemovedTable tbody tr").count() > 0
+    assert pg.locator("#titleRemovedTable tbody tr").count() > 0
+    assert "Por motivo:" in pg.text_content("#motivosRemocao")
+    pg.click("#plotsTR .mini >> nth=0")
+    expect(pg.locator("#ampliar")).to_be_visible()
+    pg.click("#ampliar .amp-fechar")
+    expect(pg.locator("#ampliar")).to_be_hidden()
+    pg.select_option("#nucleoFilter", "Descarte")
+    assert pg.locator("#topTable tbody tr").count() > 0
+    assert "painel de projetos" in pg.text_content(".versao-antiga")
     # título malicioso + arquivo inválido
     x = tmp_path / "lens-export.csv"
     x.write_text('Title,Publication Year,Abstract,Keywords,Citing Works Count,DOI,Source Title\n'

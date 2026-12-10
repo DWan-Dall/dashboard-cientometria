@@ -97,3 +97,58 @@ def relatorio_campos(bases: dict, cfg) -> pd.DataFrame:
 
 def limitacoes(bases: dict) -> dict:
     return {rotulo: LIMITACOES.get(tipo, []) for rotulo, (_, tipo) in bases.items()}
+
+
+def removidos_na_deduplicacao(res: Resultado, limite: int | None = 1000) -> dict:
+    """Lista os registros que a deduplicação removeu, separados por etapa e com o motivo.
+
+    Não refaz a deduplicação: parte do que `pipeline.consolidar` já decidiu (o índice de `res.bruto`
+    é preservado em `res.consolidado`) e só CLASSIFICA cada removido. A etapa é deduzida assim:
+    sem DOI (quando a receita descarta registros sem DOI) ou DOI repetido → etapa DOI; o restante →
+    etapa título. `consistente` confere que as quantidades batem com `res.contagens`; se não baterem,
+    a listagem não deve ser usada (é um achado a investigar, não um ajuste)."""
+    bruto, c = res.bruto, res.contagens
+    removidos = bruto[~bruto.index.isin(res.consolidado.index)]
+    chave = bruto["doi_chave"].astype(str)
+    com_doi = chave != ""
+    repetido = com_doi & chave.duplicated(keep="first")
+    sem_doi = ~com_doi & (not res.cfg.manter_sem_doi)
+    etapa_doi = (sem_doi | repetido).reindex(removidos.index)
+    primeira_por_doi = bruto[com_doi & ~repetido].drop_duplicates("doi_chave").set_index("doi_chave")
+    mantida_por_titulo = res.consolidado.drop_duplicates("title_normalized").set_index("title_normalized")
+
+    def _txt(v):
+        return "" if pd.isna(v) else str(v)
+
+    def _ano(v):
+        try:
+            return int(float(v))
+        except (TypeError, ValueError):
+            return _txt(v)
+
+    def _linha(i, r, motivo, ref):
+        return {"title": _txt(r.get("title")), "doi": _txt(r.get("doi")),
+                "year": _ano(r.get("year")),
+                "source_db": _txt(r.get("source_db")), "source_file": _txt(r.get("arquivo_origem")),
+                "linha": _txt(r.get("linha_origem")), "motivo": motivo, "mantido_de": ref}
+
+    doi, titulo = [], []
+    for i, r in removidos.iterrows():
+        if bool(etapa_doi.loc[i]):
+            if chave.loc[i] == "":
+                doi.append(_linha(i, r, "sem DOI (a receita descarta registros sem DOI)", ""))
+            else:
+                k = primeira_por_doi.loc[chave.loc[i]] if chave.loc[i] in primeira_por_doi.index else None
+                ref = "" if k is None else f"{_txt(k.get('source_db'))} · {_txt(k.get('arquivo_origem'))}"
+                doi.append(_linha(i, r, "DOI repetido", ref))
+        else:
+            tn = r.get("title_normalized")
+            k = mantida_por_titulo.loc[tn] if tn in mantida_por_titulo.index else None
+            ref = "" if k is None else f"{_txt(k.get('source_db'))} · {_txt(k.get('arquivo_origem'))}"
+            titulo.append(_linha(i, r, "título repetido", ref))
+    consistente = len(doi) == c["removidos_etapa_doi"] and len(titulo) == c["removidos_titulo"]
+    por_motivo = pd.Series([x["motivo"] for x in doi + titulo], dtype=object).value_counts().to_dict()
+    return {"doi_removed": doi[:limite] if limite else doi, "title_removed": titulo[:limite] if limite else titulo,
+            "counts": {"doi_removed": c["removidos_etapa_doi"], "title_removed": c["removidos_titulo"]},
+            "por_motivo": {str(k): int(v) for k, v in por_motivo.items()}, "consistente": bool(consistente),
+            "limite": limite}

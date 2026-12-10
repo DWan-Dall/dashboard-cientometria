@@ -257,6 +257,23 @@ def upset_bases(por_base, combinacoes, caminho, top=15):
     return _salvar(fig, caminho, ajustar=False)
 
 
+def embutidos(res, dpi: int = 150) -> dict:
+    """Gráficos da triagem rápida (sem projeto) como data URI PNG: fluxo, estratos e escore.
+    Mesmo desenho dos gráficos das execuções; gerados em pasta temporária e apagados em seguida."""
+    import base64
+    import tempfile
+    saida = {}
+    with tempfile.TemporaryDirectory() as tmp, _com_fonte(""):
+        pasta = Path(tmp)
+        arquivos = {"flow": fluxo(res.contagens, pasta / "fluxo.png")}
+        if len(res.corpus):
+            arquivos["core_distribution"] = estratos(res.estratos(), pasta / "estratos.png")
+            arquivos["score_histogram"] = histograma_escore(res.corpus, res.cfg.cortes, pasta / "escore.png")
+        for chave, arq in arquivos.items():
+            saida[chave] = "data:image/png;base64," + base64.b64encode(Path(arq).read_bytes()).decode("ascii")
+    return saida
+
+
 def gerar_todos(res, biblio: dict, pasta, execucao: str = "") -> list:
     """Gera os gráficos disponíveis (rodapé com o ID da execução). Devolve a lista de arquivos criados."""
     with _com_fonte(execucao):

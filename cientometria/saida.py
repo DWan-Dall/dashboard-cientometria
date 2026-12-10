@@ -18,7 +18,15 @@ def _num(v, padrao=0):
         return v
 
 
-def resumo(res, fontes=None, bases=None, n_sensibilidade: int = 2000, limite_top: int | None = None) -> dict:
+def _graficos(res) -> dict:
+    from . import graficos as g
+    return {**g.embutidos(res), "generated_with": "python"}
+
+
+def resumo(res, fontes=None, bases=None, n_sensibilidade: int = 2000, limite_top: int | None = None,
+           graficos: bool = False) -> dict:
+    """Contrato JSON da triagem rápida. Com `graficos=True`, inclui em `plot_urls` os gráficos do pacote
+    (fluxo, estratos, escore) como imagens PNG embutidas (data URI; nada é gravado no webroot)."""
     cfg, c, corpus = res.cfg, res.contagens, res.corpus
     nucleos = {k: 0 for k in ESTRATOS} | (res.estratos() if len(corpus) else {})
     sumario = {
@@ -59,11 +67,10 @@ def resumo(res, fontes=None, bases=None, n_sensibilidade: int = 2000, limite_top
     if bases is not None:
         extras["campos"] = diagnostico.relatorio_campos(bases, cfg).to_dict(orient="records")
         extras["limitacoes"] = diagnostico.limitacoes(bases)
-    removidos = {"doi_removed": [], "title_removed": [],
-                 "counts": {"doi_removed": c["removidos_etapa_doi"], "title_removed": c["removidos_titulo"]}}
+    removidos = diagnostico.removidos_na_deduplicacao(res, limite=1000)
     return {
         "summary": sumario, "contagens": c, "top_articles": top, "dedup_removed": removidos,
-        "plot_urls": {"generated_with": "python"}, "modo": cfg.modo, "config": cfg.descricao(),
+        "plot_urls": _graficos(res) if graficos else {"generated_with": "python"}, "modo": cfg.modo, "config": cfg.descricao(),
         "alteracoes_da_receita": cfg.alteracoes_em_relacao_a_receita(),
         "used_params": parametros_usados(cfg),
         "fontes": [f.como_dict() for f in (fontes or [])],

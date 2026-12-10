@@ -165,6 +165,31 @@
       color: var(--accent);
       font-size: 14px;
     }
+    .versao-antiga {
+      background: var(--aviso-bg);
+      border: 1px solid var(--borda);
+      border-left: 4px solid var(--warn);
+      border-radius: 10px;
+      padding: 8px 14px;
+      margin: 8px 0 14px;
+      font-size: 14px;
+    }
+    .versao-antiga p { margin: 6px 0; }
+    .versao-antiga ul { margin: 4px 0 6px 18px; padding: 0; }
+    .graficos-tr { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .graficos-tr figure { margin: 0; background: #fff; border: 1px solid var(--borda); border-radius: 10px; padding: 8px; }
+    .graficos-tr img { width: 100%; height: 220px; object-fit: contain; display: block; }
+    .graficos-tr figcaption { font-size: 13px; color: #333; margin-top: 4px; }
+    .graficos-tr figcaption a { color: #1d5fae; }
+    .graficos-tr .mini { all: unset; cursor: zoom-in; display: block; width: 100%; }
+    .graficos-tr .mini:focus-visible { outline: 2px solid var(--accent); }
+    .ampliar { max-width: 96vw; max-height: 94vh; padding: 10px; border: 0; border-radius: 10px; background: #fff; color: #111; }
+    .ampliar::backdrop { background: rgba(0,0,0,.7); }
+    .ampliar img { max-width: 92vw; max-height: 82vh; display: block; margin: 8px auto 0; }
+    .amp-topo { display: flex; gap: 12px; align-items: center; }
+    .amp-topo .amp-titulo { flex: 1; }
+    .amp-topo a { color: #1d5fae; }
+    .amp-fechar { cursor: pointer; }
   </style>
 </head>
 
@@ -173,8 +198,19 @@
     <div class="card">
       <div style="float:right"><?= seg_tema_botao() ?></div>
       <a class="voltar" href="./">← Voltar ao painel de projetos</a>
-      <h1>Dashboard Bibliométrico e Cienciométrico</h1>
-      <p class="small"><b>Primeira versão do sistema</b>, mantida para consultas avulsas. Para projetos com histórico, execuções reprodutíveis, comparação de modos e relatórios, use o <a href="./">painel de projetos</a>.</p>
+      <h1>Triagem rápida <span class="small">(1ª versão do sistema)</span></h1>
+      <div class="versao-antiga">
+        <p><b>Esta é a primeira versão, mantida só para consultas avulsas.</b> Ela usa o mesmo método (pacote Python
+          <code>cientometria</code>), mas é simplificada: nada fica salvo e não há como citar ou refazer o resultado depois.</p>
+        <p>Para trabalho que vai para artigo, TCC ou dissertação, use o <a href="./">painel de projetos</a>, que também oferece:</p>
+        <ul>
+          <li>execuções salvas com ID, versão e hash dos arquivos (reprodutíveis e citáveis);</li>
+          <li>termos de busca editáveis por projeto e comparação entre os modos;</li>
+          <li>análises bibliométricas completas: produção anual, periódicos, países, autores, redes, mapa temático, sobreposição entre bases;</li>
+          <li>gráficos em padrão de publicação (300 dpi, com fonte) e leitura guiada de cada gráfico;</li>
+          <li>exportação da planilha completa, PDF e pacote ZIP com a procedência da execução.</li>
+        </ul>
+      </div>
       <p>Importe planilhas de Scopus, Lens e outras bases (<strong>.csv/.xlsx/.bib</strong>). O sistema normaliza campos, deduplica por DOI + título e aplica filtro temático + escore de relevância automaticamente.</p>
       <div id="dropzone" class="dropzone">
         <input id="fileInput" type="file" multiple accept=".csv,.xlsx,.bib,.tsv,.txt" />
@@ -250,15 +286,16 @@
 
   <div class="card">
     <h2>Gráficos gerados pelo pipeline</h2>
-    <div class="row">
-      <img id="plotNucleo" alt="Distribuição por núcleo (R)" style="max-width:48%; border-radius:10px; display:none;" />
-      <img id="plotScore" alt="Histograma de score (R)" style="max-width:48%; border-radius:10px; display:none;" />
-    </div>
+    <p class="small">Gerados pelo pacote Python no mesmo padrão das execuções de projeto (antes eram feitos em R).
+      Clique para abrir em tamanho grande ou salvar.</p>
+    <div class="graficos-tr" id="plotsTR"><p class="small">Rode a triagem para ver os gráficos.</p></div>
   </div>
 
   <div class="card">
     <h2>Registros removidos na deduplicação</h2>
-    <p class="small">Mostrando até 1000 registros removidos por etapa.</p>
+    <p class="small">Mostrando até 1000 registros removidos por etapa. “Mantido de” indica a base e o arquivo do registro que ficou.
+      No modo original, a etapa DOI também descarta os registros <b>sem DOI</b> (não são duplicatas; ver o motivo).</p>
+    <p class="small" id="motivosRemocao"></p>
     <div class="row">
       <div style="flex:1; min-width:280px;">
         <h3 style="margin:6px 0;">Removidos por DOI (<span id="doiRemovedCount">0</span>)</h3>
@@ -270,6 +307,8 @@
                 <th>DOI</th>
                 <th>Ano</th>
                 <th>Arquivo</th>
+                <th>Motivo</th>
+                <th>Mantido de</th>
               </tr>
             </thead>
             <tbody></tbody>
@@ -286,6 +325,8 @@
                 <th>DOI</th>
                 <th>Ano</th>
                 <th>Arquivo</th>
+                <th>Motivo</th>
+                <th>Mantido de</th>
               </tr>
             </thead>
             <tbody></tbody>
@@ -332,6 +373,8 @@
   </div>
   </div>
 
+  <dialog id="ampliar" class="ampliar"><div class="amp-topo"><b class="amp-titulo"></b>
+    <a class="amp-baixar" href="#">baixar PNG</a><button type="button" class="amp-fechar">Fechar ✕</button></div><img alt=""></dialog>
   <script src="vendor/chart-4.4.1.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" nonce="<?= htmlspecialchars(seg_nonce(), ENT_QUOTES) ?>"></script>
   <script nonce="<?= htmlspecialchars(seg_nonce(), ENT_QUOTES) ?>">
     // Cores de texto/grade do gráfico acompanham o tema (só apresentação).
@@ -341,6 +384,18 @@
       Chart.defaults.borderColor = css.getPropertyValue('--borda2').trim();
     }
     document.addEventListener('temamudou', () => { if (typeof chart !== 'undefined' && chart) { corGrafico(); chart.update(); } });
+    function ampliar(u, t, nome) {
+      const d = document.getElementById('ampliar');
+      d.querySelector('img').src = u;
+      d.querySelector('img').alt = t;
+      d.querySelector('.amp-titulo').textContent = t;
+      const dl = d.querySelector('.amp-baixar');
+      dl.href = u; dl.download = nome;
+      d.showModal();
+    }
+    document.getElementById('ampliar').addEventListener('click', e => {
+      if (e.target.id === 'ampliar' || e.target.classList.contains('amp-fechar')) e.currentTarget.close();
+    });
     const escapeHtml = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const fileInput = document.getElementById('fileInput');
     const runBtn = document.getElementById('runBtn');
@@ -349,8 +404,6 @@
     const kpisEl = document.getElementById('kpis');
     const tbody = document.querySelector('#topTable tbody');
     const engineSelect = document.getElementById('engineSelect');
-    const plotNucleo = document.getElementById('plotNucleo');
-    const plotScore = document.getElementById('plotScore');
     const paramsView = document.getElementById('paramsView');
     const nucleoFilter = document.getElementById('nucleoFilter');
     const pageSizeInput = document.getElementById('pageSize');
@@ -522,18 +575,29 @@
         }
       });
 
-      plotNucleo.style.display = "none";
-      plotScore.style.display = "none";
-      if (data.plot_urls) {
-        if (data.plot_urls.core_distribution) {
-          plotNucleo.src = data.plot_urls.core_distribution + '?t=' + Date.now();
-          plotNucleo.style.display = 'block';
-        }
-        if (data.plot_urls.score_histogram) {
-          plotScore.src = data.plot_urls.score_histogram + '?t=' + Date.now();
-          plotScore.style.display = 'block';
-        }
+      const plots = data.plot_urls || {};
+      const nomesPlots = [['flow', 'Fluxo da triagem'], ['core_distribution', 'Estratos do corpus'], ['score_histogram', 'Distribuição do escore e cortes']];
+      const box = document.getElementById('plotsTR');
+      box.replaceChildren();
+      for (const [k, t] of nomesPlots) {
+        const u = plots[k];
+        if (typeof u !== 'string' || !u.startsWith('data:image/png;base64,')) continue;
+        const fig = document.createElement('figure');
+        const a = document.createElement('button');
+        a.type = 'button'; a.className = 'mini'; a.title = 'Ampliar';
+        const img = document.createElement('img');
+        img.src = u; img.alt = t;
+        a.appendChild(img);
+        a.addEventListener('click', () => ampliar(u, t, k + '.png'));
+        const cap = document.createElement('figcaption');
+        cap.textContent = t + ' · ';
+        const dl = document.createElement('a');
+        dl.href = u; dl.download = k + '.png'; dl.textContent = 'baixar PNG';
+        cap.appendChild(dl);
+        fig.append(a, cap);
+        box.appendChild(fig);
       }
+      if (!box.children.length) box.innerHTML = '<p class="small">Sem gráficos nesta resposta.</p>';
 
       const ded = data.dedup_removed || {
         counts: {
@@ -545,16 +609,21 @@
       };
       doiRemovedCount.textContent = ded.counts?.doi_removed ?? 0;
       titleRemovedCount.textContent = ded.counts?.title_removed ?? 0;
+      const pm = ded.por_motivo || {};
+      document.getElementById('motivosRemocao').textContent = Object.keys(pm).length
+        ? 'Por motivo: ' + Object.entries(pm).map(([k, v]) => `${k}: ${v}`).join(' · ')
+          + (ded.consistente === false ? ' — ATENÇÃO: a listagem não bate com as contagens; registre como achado.' : '')
+        : '';
       doiRemovedBody.innerHTML = '';
       for (const r of (ded.doi_removed || [])) {
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td>${escapeHtml(r.title || '')}</td><td>${escapeHtml(r.doi || '')}</td><td>${escapeHtml(r.year ?? '')}</td><td>${escapeHtml(r.source_file || '')}</td>`;
+        tr.innerHTML = `<td>${escapeHtml(r.title || '')}</td><td>${escapeHtml(r.doi || '')}</td><td>${escapeHtml(r.year ?? '')}</td><td>${escapeHtml(r.source_file || '')}</td><td>${escapeHtml(r.motivo || '')}</td><td>${escapeHtml(r.mantido_de || '')}</td>`;
         doiRemovedBody.appendChild(tr);
       }
       titleRemovedBody.innerHTML = '';
       for (const r of (ded.title_removed || [])) {
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td>${escapeHtml(r.title || '')}</td><td>${escapeHtml(r.doi || '')}</td><td>${escapeHtml(r.year ?? '')}</td><td>${escapeHtml(r.source_file || '')}</td>`;
+        tr.innerHTML = `<td>${escapeHtml(r.title || '')}</td><td>${escapeHtml(r.doi || '')}</td><td>${escapeHtml(r.year ?? '')}</td><td>${escapeHtml(r.source_file || '')}</td><td>${escapeHtml(r.motivo || '')}</td><td>${escapeHtml(r.mantido_de || '')}</td>`;
         titleRemovedBody.appendChild(tr);
       }
 
