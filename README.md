@@ -10,6 +10,48 @@ relatórios reproduzíveis — sem depender dos notebooks originais.
 > composição do corpus. A posição no ranking é mais estável que o rótulo. Os artigos do estrato mais alto
 > devem ser conferidos manualmente.
 
+## Para quem é
+
+Para quem vai começar uma revisão bibliográfica ou um mapeamento cientométrico em várias bases e precisa
+**saber por onde começar a ler** e **mostrar como chegou ao corpus**: iniciação científica, TCC, dissertação,
+tese ou uma revisão exploratória antes de uma revisão sistemática. O estudo de caso do artigo é previsão de
+inundações com IA, mas os termos da triagem são editáveis por projeto — o mesmo fluxo serve para outro tema.
+
+Em poucos passos, sem programar:
+
+1. **Crie um projeto** e importe as exportações (Lens, Scopus, IEEE Xplore, SciELO, Web of Science, OpenAlex,
+   RIS, BibTeX). O diagnóstico mostra o que foi lido de cada arquivo e o que se perderia.
+2. **Rode a triagem** com os termos do seu tema: o corpus sai ordenado por um escore com componentes visíveis,
+   e cada registro removido tem o motivo.
+3. **Confira a robustez**: comparação entre modos e sensibilidade aos pesos dizem o quanto o resultado depende
+   das escolhas.
+4. **Explore os gráficos** (produção anual, palavras-chave, rede de coocorrência, mapa temático, sobreposição
+   entre bases), cada um com uma leitura guiada e perguntas para examinar os dados.
+5. **Exporte** planilha, PDF, figuras no padrão de publicação e um pacote ZIP com a procedência — para o
+   orientador, a banca ou o apêndice conferirem e refazerem a execução.
+
+O sistema não substitui a leitura nem a decisão de quem pesquisa: ele organiza o ponto de partida e deixa
+registrada cada decisão de processamento.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/imagens/02-importacao-diagnostico.png" alt="Importação e diagnóstico das exportações"><br><sub>Importação e diagnóstico de cada exportação</sub></td>
+<td width="50%"><img src="docs/imagens/03-triagem-corpus.png" alt="Resultado da triagem com contagens e corpus ordenado"><br><sub>Triagem: contagens de cada etapa, estratos e corpus ordenado</sub></td>
+</tr>
+<tr>
+<td><img src="docs/imagens/04-robustez-modos.png" alt="Comparação entre modos e sensibilidade"><br><sub>Robustez: comparação entre modos, perdas no fluxo e sensibilidade aos pesos</sub></td>
+<td><img src="docs/imagens/05-analises-galeria.png" alt="Galeria de gráficos com leitura guiada"><br><sub>Gráficos com leitura guiada (números da execução e perguntas)</sub></td>
+</tr>
+<tr>
+<td><img src="docs/imagens/07-execucoes-comparacao.png" alt="Execuções salvas e comparação"><br><sub>Execuções salvas com ID, comparação, verificação e reexecução</sub></td>
+<td><img src="docs/imagens/08-relatorios.png" alt="Relatórios e exportações"><br><sub>Relatórios: planilha, PDF, figuras e pacote ZIP</sub></td>
+</tr>
+</table>
+
+<sub>Capturas feitas com dados sintéticos (`python scripts/capturas_tela.py`); os números não são os do artigo.</sub>
+
+## Documentação
+
 | Documento | Conteúdo |
 |---|---|
 | [METHODOLOGY.md](METHODOLOGY.md) | o método, os modos e as versões |
