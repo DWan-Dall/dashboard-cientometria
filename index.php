@@ -39,10 +39,19 @@
   td.longo { min-width:280px; max-width:520px; }
   th { white-space:nowrap; }
   th { color:var(--text2); position:sticky; top:0; background:var(--card); }
-  .tabela { max-height:70vh; overflow:auto; border:1px solid var(--borda2); border-radius:10px;
-            scrollbar-color:var(--borda) transparent; }
-  .pager { display:flex; gap:10px; align-items:center; justify-content:flex-end; margin:6px 0 2px; font-size:12px; color:var(--muted); }
-  .pager .btn { padding:4px 10px; font-size:12px; }
+  .tabela { overflow-x:auto; border:1px solid var(--borda2); border-radius:10px; scrollbar-color:var(--borda) transparent; }
+  .tabbarra { display:flex; gap:12px; align-items:center; justify-content:flex-end; flex-wrap:wrap; margin:6px 0; font-size:12px; color:var(--muted); }
+  .tabbarra .btn { padding:4px 10px; font-size:12px; }
+  .tabbarra select { padding:3px 5px; }
+  .pager { display:flex; gap:8px; align-items:center; }
+  .pager[hidden] { display:none; }
+  .colsel { position:relative; margin-right:auto; }
+  .colsel summary { list-style:none; display:inline-block; }
+  .colsel summary::-webkit-details-marker { display:none; }
+  .colmenu { position:absolute; z-index:5; left:0; top:calc(100% + 4px); background:var(--card); border:1px solid var(--borda);
+             border-radius:10px; padding:8px 10px; min-width:220px; max-height:340px; overflow:auto; box-shadow:var(--sombra); }
+  .colmenu label { display:block; padding:3px 0; color:var(--text); white-space:nowrap; }
+  .colmenu .btn { margin-top:6px; }
   .aviso { border-left:4px solid var(--warn); background:var(--aviso-bg); padding:10px 12px; border-radius:8px; font-size:13px; margin:10px 0; }
   .erro { border-left:4px solid var(--bad); background:var(--erro-bg); padding:10px 12px; border-radius:8px; font-size:13px; }
   .okb { color:var(--ok); } .badb { color:var(--bad); }
@@ -84,10 +93,10 @@
           <input id="pFontes" placeholder="Fontes bibliográficas (ex.: Scopus, Lens)" style="min-width:260px">
           <button class="btn" id="btCriar">Criar projeto</button>
         </div>
-        <div class="tabela" id="tbProjetos"></div>
+        <div id="tbProjetos"></div>
       </div>
       <div class="card" id="cardProjeto" style="display:none"><h2 id="tProjeto"></h2><div id="infoProjeto"></div>
-        <h3>Histórico</h3><div class="tabela" id="tbHistorico"></div></div>
+        <h3>Histórico</h3><div id="tbHistorico"></div></div>
     </section>
 
     <!-- 2. IMPORTAÇÃO -->
@@ -102,7 +111,7 @@
             <option>ieee</option><option>scielo</option><option>wos</option><option>openalex</option><option>generico</option></select></label>
           <button class="btn" id="btImportar">Importar</button>
         </div>
-        <div class="tabela" id="tbArquivos"></div>
+        <div id="tbArquivos"></div>
       </div>
       <div class="card"><h2>Diagnóstico das exportações</h2>
         <div class="row"><label>Leitura conforme o modo: <select id="dModo"><option value="original">original</option>
@@ -169,7 +178,7 @@
           execução NOVA (novo ID) com os mesmos arquivos e parâmetros, referenciando a de origem; exige as exportações originais.</p>
         <label class="small"><input type="checkbox" id="exEntradas" checked> incluir no ZIP as exportações bibliográficas originais
           (verifique a licença de cada base antes de compartilhar; sem elas o pacote permite conferir, mas não reexecutar)</label>
-        <div class="tabela" id="tbExec"></div>
+        <div id="tbExec"></div>
         <div class="row"><label>A <select id="cmpA"></select></label><label>B <select id="cmpB"></select></label>
           <button class="btn sec" id="btCmp">Comparar</button></div><div id="cmpOut"></div></div>
       <div class="card"><h2>Importar ZIP de execução</h2>
@@ -203,36 +212,80 @@ async function api(acao, dados = {}, form = null) {
   if (j.erro) throw new Error(j.erro);
   return j;
 }
-// Tabelas: só exibição. Acima de POR_PAGINA linhas, pagina no navegador (todas as linhas recebidas continuam
-// no HTML; só ficam ocultas), com navegação por botões delegados (sem handlers inline).
-const POR_PAGINA = 25;
-function celula(v) {
-  const t = typeof v === 'object' && v !== null ? JSON.stringify(v) : v;
+// Tabelas: só exibição. Todas as linhas recebidas ficam no HTML; a paginação e a escolha de colunas só
+// ocultam linhas/células no navegador. Preferências (linhas por página; colunas ocultas por tipo de tabela)
+// ficam no localStorage, com try/catch. Controles por delegação de eventos (sem handlers inline: CSP).
+const OPCOES_PAGINA = [10, 25, 50, 100, 0];  // 0 = todas
+function prefLer(k, padrao) { try { const v = localStorage.getItem(k); return v === null ? padrao : JSON.parse(v); } catch (_) { return padrao; } }
+function prefGravar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) { /* sem armazenamento: só nesta tela */ } }
+const chaveColunas = cols => 'tab.cols.' + cols.join('|');
+function porPagina() { const n = prefLer('tab.porPagina', 25); return OPCOES_PAGINA.includes(n) ? n : 25; }
+// anos e identificadores sem separador de milhar (2020, não 2.020)
+const SEM_MILHAR = /^(year|ano|id|id_.*|.*_id|registro|linha)$/i;
+function celula(v, i, oculta, col) {
+  const t = typeof v === 'object' && v !== null ? JSON.stringify(v) : (typeof v === 'number' && SEM_MILHAR.test(col) ? String(v) : v);
   const longo = typeof t === 'string' && t.length > 60;
-  return `<td${longo ? ' class="longo"' : ''}>${typeof v === 'object' && v !== null ? esc(t) : fmt(t)}</td>`;
+  return `<td data-c="${i}"${longo ? ' class="longo"' : ''}${oculta ? ' hidden' : ''}>${typeof v === 'object' && v !== null ? esc(t) : fmt(t)}</td>`;
 }
 function tabela(linhas, colunas) {
   if (!linhas || !linhas.length) return '<p class="small">sem dados</p>';
   colunas = colunas || Object.keys(linhas[0]);
-  const pag = linhas.length > POR_PAGINA;
-  const corpo = linhas.map((l, i) => `<tr${pag && i >= POR_PAGINA ? ' hidden' : ''}>${colunas.map(c => celula(l[c])).join('')}</tr>`).join('');
-  const t = `<div class="tabela"><table><thead><tr>${colunas.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${corpo}</tbody></table></div>`;
-  if (!pag) return t;
-  return `<div class="tabpag" data-pagina="0">${t}<div class="pager"><button class="btn sec" data-pag="-1" disabled>‹ anterior</button>`
-    + `<span class="pinfo">1–${POR_PAGINA} de ${linhas.length.toLocaleString('pt-BR')}</span>`
-    + `<button class="btn sec" data-pag="1">próxima ›</button></div></div>`;
+  const ocultas = new Set(prefLer(chaveColunas(colunas), []));
+  const oc = colunas.map(c => ocultas.has(c) && ocultas.size < colunas.length);
+  const pp = porPagina(), lim = pp || linhas.length;
+  const corpo = linhas.map((l, i) => `<tr${i >= lim ? ' hidden' : ''}>${colunas.map((c, j) => celula(l[c], j, oc[j], c)).join('')}</tr>`).join('');
+  const t = `<div class="tabela"><table><thead><tr>${colunas.map((c, j) => `<th data-c="${j}"${oc[j] ? ' hidden' : ''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${corpo}</tbody></table></div>`;
+  const comPagina = linhas.length > OPCOES_PAGINA[0], comColunas = colunas.length > 4;
+  if (!comPagina && !comColunas) return t;
+  let barra = '<div class="tabbarra">';
+  if (comColunas) barra += `<details class="colsel"><summary class="btn sec">Colunas (${oc.filter(x => !x).length}/${colunas.length})</summary><div class="colmenu">`
+    + colunas.map((c, j) => `<label><input type="checkbox" data-col="${j}"${oc[j] ? '' : ' checked'}> ${esc(c)}</label>`).join('')
+    + '<button class="btn sec" data-cols="todas">mostrar todas</button></div></details>';
+  if (comPagina) barra += `<label class="small">Linhas por página <select data-porpag>${OPCOES_PAGINA.map(n =>
+    `<option value="${n}"${n === pp ? ' selected' : ''}>${n || 'todas'}</option>`).join('')}</select></label>`
+    + `<span class="pager"><button class="btn sec" data-pag="-1">‹ anterior</button><span class="pinfo"></span>`
+    + `<button class="btn sec" data-pag="1">próxima ›</button></span>`;
+  barra += '</div>';
+  return `<div class="tabbox" data-pagina="0" data-colunas="${esc(JSON.stringify(colunas))}">${barra}${t}</div>`;
 }
-function paginar(b) {
-  const w = b.closest('.tabpag'); if (!w) return;
-  const linhas = w.querySelectorAll('tbody tr'), n = linhas.length, ult = Math.ceil(n / POR_PAGINA) - 1;
-  const p = Math.min(ult, Math.max(0, Number(w.dataset.pagina) + Number(b.dataset.pag)));
+function atualizarPagina(w) {
+  const linhas = w.querySelectorAll('tbody tr'), n = linhas.length;
+  if (!w.querySelector('[data-porpag]')) return;
+  const pp = Number(w.querySelector('[data-porpag]').value) || n, ult = Math.max(0, Math.ceil(n / pp) - 1);
+  const p = Math.min(ult, Math.max(0, Number(w.dataset.pagina)));
   w.dataset.pagina = p;
-  linhas.forEach((tr, i) => { tr.hidden = i < p * POR_PAGINA || i >= (p + 1) * POR_PAGINA; });
-  w.querySelector('.pinfo').textContent = `${(p * POR_PAGINA + 1).toLocaleString('pt-BR')}–${Math.min(n, (p + 1) * POR_PAGINA).toLocaleString('pt-BR')} de ${n.toLocaleString('pt-BR')}`;
+  linhas.forEach((tr, i) => { tr.hidden = i < p * pp || i >= (p + 1) * pp; });
+  w.querySelector('.pinfo').textContent = `${(p * pp + 1).toLocaleString('pt-BR')}–${Math.min(n, (p + 1) * pp).toLocaleString('pt-BR')} de ${n.toLocaleString('pt-BR')}`;
   w.querySelector('[data-pag="-1"]').disabled = p === 0;
   w.querySelector('[data-pag="1"]').disabled = p === ult;
-  w.querySelector('.tabela').scrollTop = 0;
+  w.querySelector('.pager').hidden = ult === 0;
 }
+function paginar(b) {
+  const w = b.closest('.tabbox'); if (!w) return;
+  w.dataset.pagina = Number(w.dataset.pagina) + Number(b.dataset.pag);
+  atualizarPagina(w);
+  if (w.getBoundingClientRect().top < 0) w.scrollIntoView({block: 'start'});
+}
+function aplicarColunas(w) {
+  const colunas = JSON.parse(w.dataset.colunas), caixas = [...w.querySelectorAll('[data-col]')];
+  if (caixas.every(c => !c.checked)) caixas[0].checked = true;  // ao menos uma coluna visível
+  const ocultas = caixas.filter(c => !c.checked).map(c => colunas[Number(c.dataset.col)]);
+  prefGravar(chaveColunas(colunas), ocultas);
+  caixas.forEach(c => w.querySelectorAll(`[data-c="${c.dataset.col}"]`).forEach(el => { el.hidden = !c.checked; }));
+  w.querySelector('.colsel summary').textContent = `Colunas (${colunas.length - ocultas.length}/${colunas.length})`;
+}
+document.addEventListener('change', ev => {
+  const w = ev.target.closest('.tabbox'); if (!w) return;
+  if (ev.target.matches('[data-porpag]')) {
+    const n = Number(ev.target.value); prefGravar('tab.porPagina', n);
+    // vale para todas as tabelas abertas
+    document.querySelectorAll('.tabbox [data-porpag]').forEach(sel => { sel.value = String(n); const x = sel.closest('.tabbox'); x.dataset.pagina = 0; atualizarPagina(x); });
+  } else if (ev.target.matches('[data-col]')) aplicarColunas(w);
+});
+new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(nd => {
+  if (nd.nodeType !== 1) return;
+  (nd.matches('.tabbox') ? [nd] : [...nd.querySelectorAll('.tabbox')]).forEach(atualizarPagina);
+}))).observe(document.body, {childList: true, subtree: true});
 // rótulos dos indicadores: chave com "_" exibida com espaços (só apresentação; a chave não muda)
 function kpis(obj) { return `<div class="grid">${Object.entries(obj).map(([k, v]) => `<div class="kpi"><div class="l" title="${esc(k)}">${esc(k.replaceAll('_', ' '))}</div><div class="v">${fmt(v)}</div></div>`).join('')}</div>`; }
 function seguro(fn) { return async (...a) => { try { msg(''); await fn(...a); } catch (e) { msg(esc(e.message), 'erro'); } }; }
@@ -470,10 +523,13 @@ const ACOES_BOTAO = {abrirProjeto: x => abrirProjeto(x), desativar: x => desativ
                      abrirExecucao: x => abrirExecucao(x), reproduzir: x => reproduzir(x), reexecutar: x => reexecutar(x),
                      verificar: x => verificar(x), inventario: x => inventario(x), exportar: x => exportar(x)};
 document.addEventListener('click', ev => {
+  document.querySelectorAll('.colsel[open]').forEach(d => { if (!d.contains(ev.target)) d.open = false; });
   const b = ev.target.closest('button[data-acao]');
   if (b && ACOES_BOTAO[b.dataset.acao]) ACOES_BOTAO[b.dataset.acao](b.dataset.arg);
   const pg = ev.target.closest('button[data-pag]');
   if (pg) paginar(pg);
+  const tc = ev.target.closest('button[data-cols]');
+  if (tc) { const w = tc.closest('.tabbox'); w.querySelectorAll('[data-col]').forEach(c => { c.checked = true; }); aplicarColunas(w); }
 });
 habilitar(); carregarProjetos();
 </script>
