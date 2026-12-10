@@ -158,9 +158,18 @@ def mapa_tematico(mapa, caminho):
     if mapa is None or mapa.empty:
         return None
     fig, ax = plt.subplots(figsize=(8, 7))
+    import textwrap
     ax.scatter(mapa["centralidade"], mapa["densidade"], s=40 + mapa["frequencia"] * 3, alpha=.5, color=AZUL)
     for _, r in mapa.iterrows():
-        ax.annotate(r["rotulo"][:40], (r["centralidade"], r["densidade"]), fontsize=7, ha="center")
+        # rótulo cortado em fronteira de palavra (com "…"), em até duas linhas, legível sobre a bolha
+        rot = textwrap.fill(textwrap.shorten(str(r["rotulo"]), 48, placeholder="…"), 26)
+        ax.annotate(rot, (r["centralidade"], r["densidade"]), fontsize=7, ha="center", va="center",
+                    bbox={"boxstyle": "round,pad=0.15", "fc": "white", "ec": "none", "alpha": .7})
+    # margens para as bolhas maiores e os rótulos não ficarem cortados na borda do gráfico
+    cx, cy = mapa["centralidade"], mapa["densidade"]
+    dx, dy = (cx.max() - cx.min()) or 1.0, (cy.max() - cy.min()) or 1.0
+    ax.set_xlim(cx.min() - 0.15 * dx, cx.max() + 0.15 * dx)
+    ax.set_ylim(cy.min() - 0.15 * dy, cy.max() + 0.15 * dy)
     ax.axvline(mapa["centralidade"].median(), color=CINZA, ls="--")
     ax.axhline(mapa["densidade"].median(), color=CINZA, ls="--")
     ax.set_xlabel("Centralidade (relevância)")
