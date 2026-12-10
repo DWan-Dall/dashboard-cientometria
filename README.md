@@ -237,6 +237,10 @@ comparação de agrupamentos sem/com normalização de palavras-chave. A **norma
 plural, siglas) é opcional e **desligada por padrão** (`--normalizar-palavras-chave`). Nada disso altera a triagem,
 o corpus, os estratos nem a versão do método. Detalhes: `docs/FIGURAS_CAPITULO.md`.
 
+Os demais gráficos (`graficos/01…18`) seguem o mesmo padrão de publicação: 300 dpi, rótulos em português, a
+mesma tipografia e paleta e o mesmo rodapé "Fonte" com o ID da execução. Podem ir direto para artigo ou
+dissertação. Execuções anteriores mantêm as imagens como foram geradas; para o novo padrão, use **Reexecutar**.
+
 ## Uso como biblioteca
 
 ```python

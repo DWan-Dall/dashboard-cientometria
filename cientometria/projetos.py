@@ -474,7 +474,7 @@ class Projeto:
             if comp is not None and len(comp):
                 man["opcoes_analise"]["agrupamentos_palavras_chave"] = dict(zip(comp["cenario"], comp["agrupamentos"]))
         if graficos_:
-            imagens = graficos.gerar_todos(res, biblio, pasta / "graficos")
+            imagens = graficos.gerar_todos(res, biblio, pasta / "graficos", execucao=man["id"])
             if biblio:
                 nota = ("Palavras-chave com normalização de variantes (hífen/espaço, plural, siglas)."
                         if man.get("opcoes_analise", {}).get("normalizacao_palavras_chave") else "")

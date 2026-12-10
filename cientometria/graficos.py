@@ -1,28 +1,55 @@
-"""Gráficos em alta resolução (PNG 300 dpi por padrão). Só desenham resultados prontos."""
+"""Gráficos em alta resolução (PNG 300 dpi), no MESMO padrão de publicação das figuras do capítulo:
+rótulos em português, tipografia e cores de `figuras_capitulo`, e rodapé "Fonte: Elaborado pelos autores
+com <APP_NOME> <APP_VERSAO>, execução <id>." (via `figuras_capitulo.fonte`). Só desenham resultados prontos;
+não alteram triagem, corpus, escores ou estratos."""
 from __future__ import annotations
+from contextlib import contextmanager
 from pathlib import Path
 
 import numpy as np
 
+from .figuras_capitulo import GRADE, TINTA, TINTA_2, fonte
+
 DPI = 300
-AZUL, VERMELHO, CINZA = "#2C6FB7", "#B03A2E", "#7A7A7A"
-CORES_ESTRATO = {"Núcleo A": "#1B5E20", "Núcleo B": "#2C6FB7", "Periférico": "#C58B00", "Descarte": "#9E9E9E"}
+AZUL, VERMELHO, CINZA = "#2a78d6", "#eb6834", "#7a7a7a"
+# Estratos: verde/azul/âmbar/cinza (distinguíveis entre si; o rótulo de cada barra também é escrito)
+CORES_ESTRATO = {"Núcleo A": "#1b7f4c", "Núcleo B": "#2a78d6", "Periférico": "#c58b00", "Descarte": "#9e9e9e"}
+SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#6b4fbb", "#52514e", "#0f8b8d"]
+ROTULOS_EIXO = {"n_documentos": "Número de documentos", "citacoes_total": "Citações (total)"}
+_FONTE = [fonte()]   # rodapé atual; gerar_todos põe o ID da execução enquanto desenha
+
+
+@contextmanager
+def _com_fonte(execucao: str):
+    anterior = _FONTE[0]
+    _FONTE[0] = fonte(execucao)
+    try:
+        yield
+    finally:
+        _FONTE[0] = anterior
 
 
 def _plt():
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False,
-                         "axes.grid": True, "grid.alpha": .25, "figure.dpi": 100})
+    from cycler import cycler
+    plt.rcParams.update({"font.size": 10, "font.family": "DejaVu Sans", "axes.spines.top": False,
+                         "axes.spines.right": False, "axes.edgecolor": TINTA_2, "axes.labelcolor": TINTA,
+                         "axes.titlecolor": TINTA, "xtick.color": TINTA_2, "ytick.color": TINTA_2,
+                         "axes.grid": True, "axes.axisbelow": True, "grid.color": GRADE, "grid.alpha": .6, "figure.dpi": 100,
+                         "axes.prop_cycle": cycler(color=SERIES)})
     return plt
 
 
 def _salvar(fig, caminho, dpi=DPI, ajustar=True):
     caminho = Path(caminho)
     caminho.parent.mkdir(parents=True, exist_ok=True)
+    altura = fig.get_size_inches()[1]
+    margem = min(0.12, 0.32 / altura)          # espaço do rodapé (~0,3 pol.), em fração da altura
     if ajustar:
-        fig.tight_layout()
+        fig.tight_layout(rect=(0, margem, 1, 1))
+    fig.text(0.01, 0.01, _FONTE[0], ha="left", va="bottom", fontsize=8, color=TINTA_2)
     fig.savefig(caminho, dpi=dpi, facecolor="white")
     _plt().close(fig)
     return str(caminho)
@@ -36,7 +63,7 @@ def barras_horizontais(df, rotulo, valor, titulo, caminho, top=20, cor=AZUL):
     for i, v in enumerate(d[valor]):
         ax.text(v, i, f" {v:g}", va="center", fontsize=8)
     ax.set_title(titulo)
-    ax.set_xlabel(valor.replace("_", " "))
+    ax.set_xlabel(ROTULOS_EIXO.get(valor, valor.replace("_", " ")))
     ax.grid(axis="y", visible=False)
     return _salvar(fig, caminho)
 
@@ -44,13 +71,18 @@ def barras_horizontais(df, rotulo, valor, titulo, caminho, top=20, cor=AZUL):
 def serie_anual(df, caminho, titulo="Produção científica por ano"):
     plt = _plt()
     fig, ax1 = plt.subplots(figsize=(10, 4.5))
-    ax1.bar(df["ano"], df["n_documentos"], color=AZUL, label="documentos")
-    ax1.set_ylabel("documentos")
+    ax1.bar(df["ano"], df["n_documentos"], color=AZUL, label="Documentos")
+    ax1.set_ylabel("Documentos")
     ax2 = ax1.twinx()
-    ax2.plot(df["ano"], df["citacoes_total"], color=VERMELHO, marker="o", ms=3, label="citações")
-    ax2.set_ylabel("citações (total)")
+    ax2.plot(df["ano"], df["citacoes_total"], color=VERMELHO, marker="o", ms=3, label="Citações")
+    ax2.set_ylabel("Citações (total)")
     ax2.grid(False)
+    ax1.set_xlabel("Ano")
+    ax1.grid(axis="x", visible=False)
     ax1.set_title(titulo)
+    h1, l1 = ax1.get_legend_handles_labels()
+    h2, l2 = ax2.get_legend_handles_labels()
+    ax1.legend(h1 + h2, l1 + l2, fontsize=8, loc="upper left", frameon=False)
     return _salvar(fig, caminho)
 
 
@@ -60,7 +92,9 @@ def estratos(contagens: dict, caminho, titulo="Estratos do corpus"):
     fig, ax = plt.subplots(figsize=(6, 3.5))
     ax.bar(k, [contagens[x] for x in k], color=[CORES_ESTRATO.get(x, CINZA) for x in k])
     for i, x in enumerate(k):
-        ax.text(i, contagens[x], str(contagens[x]), ha="center", va="bottom")
+        ax.text(i, contagens[x], f"{contagens[x]:,}".replace(",", "."), ha="center", va="bottom")
+    ax.set_ylabel("Artigos")
+    ax.grid(axis="x", visible=False)
     ax.set_title(titulo)
     return _salvar(fig, caminho)
 
@@ -71,8 +105,8 @@ def histograma_escore(corpus, cortes, caminho):
     ax.hist(corpus["score_final_100"], bins=40, color=AZUL)
     for c in cortes:
         ax.axvline(c, color=VERMELHO, ls="--", lw=1)
-    ax.set_xlabel("escore final (0–100, min–max no corpus)")
-    ax.set_ylabel("artigos")
+    ax.set_xlabel("Escore final (0–100, min–max no corpus)")
+    ax.set_ylabel("Artigos")
     ax.set_title("Distribuição do escore e cortes")
     return _salvar(fig, caminho)
 
@@ -86,12 +120,15 @@ def fluxo(contagens: dict, caminho):
     ax.bar([e[0] for e in etapas], [e[1] for e in etapas], color=AZUL)
     for i, (_, v) in enumerate(etapas):
         ax.text(i, v, f"{v:,}".replace(",", "."), ha="center", va="bottom")
+    ax.set_ylabel("Registros")
+    ax.grid(axis="x", visible=False)
     ax.set_title("Fluxo da triagem")
     return _salvar(fig, caminho)
 
 
 def rede(arestas, a, b, caminho, titulo, top_nos=60, comunidades: dict | None = None):
     import networkx as nx
+    from matplotlib.colors import ListedColormap
     plt = _plt()
     g = nx.Graph()
     for x, y, w in arestas[[a, b, "peso"]].itertuples(index=False):
@@ -109,7 +146,7 @@ def rede(arestas, a, b, caminho, titulo, top_nos=60, comunidades: dict | None = 
     cores = [comunidades.get(n, 0) if comunidades else 0 for n in s.nodes]
     tam = np.array([forca[n] for n in s.nodes])
     nx.draw_networkx_nodes(s, pos, ax=ax, node_size=40 + 600 * tam / tam.max(), node_color=cores,
-                           cmap="tab20", alpha=.85)
+                           cmap=ListedColormap(SERIES), alpha=.85)
     rot = {n: n[:30] for n in nos[:25]}
     nx.draw_networkx_labels(s, pos, labels=rot, ax=ax, font_size=7)
     ax.set_title(titulo)
@@ -126,8 +163,8 @@ def mapa_tematico(mapa, caminho):
         ax.annotate(r["rotulo"][:40], (r["centralidade"], r["densidade"]), fontsize=7, ha="center")
     ax.axvline(mapa["centralidade"].median(), color=CINZA, ls="--")
     ax.axhline(mapa["densidade"].median(), color=CINZA, ls="--")
-    ax.set_xlabel("centralidade (relevância)")
-    ax.set_ylabel("densidade (desenvolvimento)")
+    ax.set_xlabel("Centralidade (relevância)")
+    ax.set_ylabel("Densidade (desenvolvimento)")
     ax.set_title("Mapa temático (Callon)")
     return _salvar(fig, caminho)
 
@@ -139,9 +176,10 @@ def tecnologias_ano(pct, caminho):
     fig, ax = plt.subplots(figsize=(10, 4.5))
     for c in pct.columns[1:]:
         ax.plot(pct["ano"], pct[c], marker="o", ms=3, label=c)
+    ax.set_xlabel("Ano")
     ax.set_ylabel("% das menções no ano")
-    ax.legend(fontsize=8)
-    ax.set_title("Evolução das tecnologias")
+    ax.legend(fontsize=8, frameon=False)
+    ax.set_title("Evolução das tecnologias por ano")
     return _salvar(fig, caminho)
 
 
@@ -158,7 +196,7 @@ def heatmap_sobreposicao(matriz, caminho):
         for j in range(len(m.columns)):
             ax.text(j, i, int(m.values[i, j]), ha="center", va="center", fontsize=8)
     ax.grid(False)
-    fig.colorbar(im, ax=ax)
+    fig.colorbar(im, ax=ax, label="Obras em comum")
     ax.set_title("Obras em comum entre bases")
     return _salvar(fig, caminho)
 
@@ -185,16 +223,16 @@ def upset_bases(por_base, combinacoes, caminho, top=15):
                         ha="center", va="bottom", fontsize=7)
     ax_bar.set_xticks([])
     ax_bar.set_xlim(-0.6, n - 0.4)
-    ax_bar.set_ylabel("obras na combinação")
+    ax_bar.set_ylabel("Obras na combinação")
     ax_bar.set_title("Sobreposição entre bases (combinações exatas; cada obra conta uma vez)")
     ax_bar.margins(y=0.25)
     for i, c in enumerate(comb["combinacao"]):
         membros = c.split(" + ")
         ys = [bases.index(m) for m in membros if m in bases]
-        ax_mat.scatter([i] * k, range(k), color="#d1d5db", s=40, zorder=1)
-        ax_mat.scatter([i] * len(ys), ys, color="#111827", s=40, zorder=2)
+        ax_mat.scatter([i] * k, range(k), color=GRADE, s=40, zorder=1)
+        ax_mat.scatter([i] * len(ys), ys, color=TINTA, s=40, zorder=2)
         if len(ys) > 1:
-            ax_mat.plot([i, i], [min(ys), max(ys)], color="#111827", lw=1.5, zorder=2)
+            ax_mat.plot([i, i], [min(ys), max(ys)], color=TINTA, lw=1.5, zorder=2)
     ax_mat.set_xlim(-0.6, n - 0.4)
     ax_mat.set_ylim(-0.6, k - 0.4)
     ax_mat.set_yticks([])
@@ -207,7 +245,7 @@ def upset_bases(por_base, combinacoes, caminho, top=15):
     ax_tot.set_ylim(-0.6, k - 0.4)
     ax_tot.set_yticks([])
     ax_tot.invert_xaxis()
-    ax_tot.set_xlabel("total na base", fontsize=8)
+    ax_tot.set_xlabel("Total na base", fontsize=8)
     ax_tot.tick_params(axis="x", labelsize=7)
     ax_tot.grid(False)
     ax_tot.spines["left"].set_visible(False)
@@ -219,9 +257,13 @@ def upset_bases(por_base, combinacoes, caminho, top=15):
     return _salvar(fig, caminho, ajustar=False)
 
 
-def gerar_todos(res, biblio: dict, pasta) -> list:
-    """Gera os gráficos disponíveis. Devolve a lista de arquivos criados."""
-    pasta = Path(pasta)
+def gerar_todos(res, biblio: dict, pasta, execucao: str = "") -> list:
+    """Gera os gráficos disponíveis (rodapé com o ID da execução). Devolve a lista de arquivos criados."""
+    with _com_fonte(execucao):
+        return _gerar_todos(res, biblio, Path(pasta))
+
+
+def _gerar_todos(res, biblio: dict, pasta: Path) -> list:
     feitos = [fluxo(res.contagens, pasta / "01-fluxo.png")]
     if len(res.corpus):
         feitos.append(estratos(res.estratos(), pasta / "02-estratos.png"))
