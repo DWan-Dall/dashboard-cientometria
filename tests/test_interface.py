@@ -241,3 +241,28 @@ def test_tema_segue_o_sistema_e_alterna_manualmente(base, navegador, caminho):
         assert pg.evaluate(fundo) == esperado
         assert erros == []
         ctx.close()
+
+
+def test_tabela_longa_pagina_e_rotulos_quebram(base, pagina):
+    """Só exibição: tabela com mais de 25 linhas é paginada no navegador (todas as linhas continuam no
+    HTML); rótulos de indicadores com "_" aparecem com espaços e quebram dentro do quadro."""
+    pg = pagina
+    pg.goto(base + "/")
+    pg.evaluate("""() => { document.getElementById('msg').innerHTML =
+        tabela(Array.from({length: 60}, (_, i) => ({id: i + 1, titulo: 'Título longo '.repeat(8)})))
+        + kpis({registros_sem_doi_descartados: 539}); }""")
+    linhas = pg.locator("#msg tbody tr")
+    assert linhas.count() == 60
+    expect(pg.locator("#msg tbody tr:visible")).to_have_count(25)
+    expect(pg.locator("#msg .pinfo")).to_have_text("1–25 de 60")
+    expect(pg.locator("#msg [data-pag='-1']")).to_be_disabled()
+    pg.click("#msg [data-pag='1']")
+    pg.click("#msg [data-pag='1']")
+    expect(pg.locator("#msg .pinfo")).to_have_text("51–60 de 60")
+    expect(pg.locator("#msg tbody tr:visible")).to_have_count(10)
+    expect(pg.locator("#msg [data-pag='1']")).to_be_disabled()
+    assert pg.locator("#msg td.longo").count() == 60
+    rotulo = pg.locator("#msg .kpi .l")
+    expect(rotulo).to_have_text("registros sem doi descartados")
+    assert pg.evaluate("() => { const l = document.querySelector('#msg .kpi .l'); return l.scrollWidth <= l.clientWidth; }")
+    assert pg.erros == []
