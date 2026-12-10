@@ -225,6 +225,7 @@ Até lá, citar o mapa temático com o identificador da execução.
 | Dashboard original × pacote original | ✓ (corrigido e testado) |
 | Fórmulas C*, R*, escore, estratos no corpus real publicado | ✓ 2.068/2.068 |
 | 16.845 → 11.547 → 2.068 com as exportações originais | ✓ **executado pela autora** (09/12/2026, app 0.3.0, após a correção do achado 11): 16.845 → 12.470 → 11.547 → 2.694 → 2.068 e 13/494/1.508/53, todos iguais (§8) |
+| Modo corrigido × original com as exportações reais: IEEE/SciELO, 13 do Núcleo A, 22 refs. de Dias et al. | ✓ **executado pela autora** (09/12/2026, §8.1) |
 | Divisão 4.233/1.065 | declarado inconsistente pelo notebook; não reverificado |
 | Decisões da sessão Perplexity | **pendente** (inacessível) |
 | Bibliometria × saídas originais do R (12 grupos de resultados) | ✓ idênticos com a réplica `compat_r`; diferenças do padrão explicadas (§7) |
@@ -332,5 +333,50 @@ corrigido o corpus cresce 45% e o Núcleo A cai para 1 artigo (Mosavi et al. 201
 ±15% → mínimo 11, média 12,18, Núcleo A entre 9 e 41; Dirichlet → média 9,0; pesos iguais → Núcleo A com 308
 artigos. A rodada com 10.000 sorteios (`208d5d8cc8c7`) é a que deve ser citada como "10.000 simulações".
 
-Pendente: posição dos 13 artigos originais no ranking corrigido, obras exclusivas de IEEE/SciELO no corpus
-corrigido e as 22 referências de Dias et al. no modo corrigido.
+### 8.1 Antes × depois das correções (09/12/2026)
+
+Rodado pela autora com `scripts/comparar_modos_artigo.py` sobre as mesmas 8 exportações (SHA-256 acima) e
+`exemplos/referencias_dias2025.csv`, na `main` de 09/12/2026 (app 0.3.1; a triagem é a mesma da 0.3.0). O fluxo dos três modos e a sensibilidade do modo original
+(10.000 sorteios, seed 42) repetiram exatamente os números da tabela acima e da execução `208d5d8cc8c7`.
+
+| | original | corrigida |
+|---|---:|---:|
+| Corpus | 2.068 | 2.995 |
+| Obras do corpus com registro no IEEE Xplore | 160 | 281 |
+| Obras exclusivas do IEEE Xplore | 0 | 75 |
+| Obras da SciELO | 0 | 0 |
+| Obras sem DOI | 0 | 191 |
+| Referências de Dias et al. localizadas nos brutos (limiar 90) | 10 | 11 |
+| … que passam no filtro / chegam ao corpus | 8 / 5 | 9 / 9 |
+| … entre as 100 primeiras do ranking | 2 (posições 15 e 72) | 2 (posições 1 e 24) |
+
+(Na variante, 209 obras do corpus têm registro no IEEE, 1 exclusiva.)
+
+**Os 13 do Núcleo A original no ranking corrigido:** 12 ficam entre as posições 5 e 21. O 10º original
+(`10.3390/rs12020266`, Sentinel-1, 303 citações) cai para a posição **403** (escore 71,09 → 48,81). O registro
+é o mesmo nas duas execuções (Lens EN, mesmas 303 citações, mesmo resumo; conferido nos `corpus.csv` de
+`24a8e1d9f46d` e `e3a4a79296b5`); muda o C\* da normalização mínimo–máximo: o máximo de citações do corpus
+passa de 555 para 1.008 com a entrada da revisão de Mosavi et al., e o C\* desse artigo cai de 0,546 para
+0,301. Um único registro novo reordena o ranking: o escore é relativo ao corpus (METHODOLOGY.md).
+
+**Topo da corrigida:** 1º Mosavi et al. 2018 (100,00). Em 11º está o *preprint* da mesma revisão
+(`10.20944/preprints201810.0098.v2`, "…Machine Learning, Literature Review"), com DOI e título diferentes:
+duplicata não reconhecida pela deduplicação por DOI/título. Em 3º, "Natural Disaster Hotspots" (Banco Mundial,
+2005, `10.1596/0-8213-5930-4`), cuja pertinência ao tema não foi conferida. Ambos ilustram limites da triagem e
+da deduplicação lexicais; nenhum foi tratado.
+
+**Referências de Dias et al.:** a leitura dos títulos do IEEE localizou só 1 referência a mais (ref. 13);
+as outras 11 não constam das exportações, o que aponta para a estratégia de busca, e não para a leitura dos
+arquivos. Entram no corpus corrigido 4 referências: 3, 18 e 19 (removidas no original pelo termo `dam`; a 3 é
+Mosavi et al., que vai ao 1º lugar) e 13. Fora a 3, todas no Periférico; a ref. 14 cai da posição 72 para 344.
+
+**SciELO:** nenhum dos 5 registros chega ao corpus nem no modo corrigido, que os mantém (não há DOI) e lê o
+ano. Causa provável, não verificada registro a registro: a exportação não traz resumo nem palavras-chave, e só
+o título raramente reúne os três grupos de termos do núcleo obrigatório.
+
+**Sensibilidade no modo corrigido:** com k = 1 (Núcleo A de um artigo) o teste é trivial: ±15% → o artigo
+fica em 1º em 100% dos sorteios; Dirichlet → 98,7%, Núcleo A de 1 a 2.803; pesos iguais → Núcleo A com 5.
+Não informa sobre a estabilidade do ranking; a estabilidade deve ser relatada com o modo original.
+
+Pendente: conferir a pertinência de "Natural Disaster Hotspots"; decidir se o *preprint* duplicado deve virar
+regra de deduplicação (mudaria números: nova versão do método).
