@@ -7,22 +7,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="csrf-token" content="<?= htmlspecialchars($csrf, ENT_QUOTES) ?>" />
   <title>Triagem rápida — <?= htmlspecialchars(seg_app_nome(), ENT_QUOTES) ?></title>
+  <?php seg_tema_cabecalho(); ?>
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #111827;
-      --muted: #94a3b8;
-      --text: #e5e7eb;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --bad: #ef4444;
-      --accent: #38bdf8;
-    }
-
     body {
       margin: 0;
       font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: linear-gradient(180deg, #020617, #0f172a);
+      background: linear-gradient(180deg, var(--bg2), var(--bg));
       color: var(--text);
     }
 
@@ -33,12 +23,12 @@
     }
 
     .card {
-      background: rgba(17, 24, 39, 0.9);
-      border: 1px solid #1f2937;
+      background: var(--card-a);
+      border: 1px solid var(--borda2);
       border-radius: 16px;
       padding: 16px;
       margin-bottom: 16px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      box-shadow: var(--sombra);
       margin: 2%;
     }
 
@@ -60,8 +50,8 @@
     .kpi {
       padding: 12px;
       border-radius: 12px;
-      background: #0b1220;
-      border: 1px solid #243041;
+      background: var(--campo);
+      border: 1px solid var(--borda);
     }
 
     .kpi .label {
@@ -76,7 +66,7 @@
     }
 
     .dropzone {
-      border: 2px dashed #334155;
+      border: 2px dashed var(--borda);
       border-radius: 14px;
       padding: 20px;
       text-align: center;
@@ -89,8 +79,8 @@
     }
 
     .btn {
-      background: #0ea5e9;
-      color: #06202d;
+      background: var(--btn);
+      color: var(--btn-texto);
       border: none;
       border-radius: 10px;
       font-weight: 700;
@@ -118,14 +108,14 @@
 
     th,
     td {
-      border-bottom: 1px solid #263244;
+      border-bottom: 1px solid var(--borda2);
       padding: 8px;
       text-align: left;
       vertical-align: top;
     }
 
     th {
-      color: #cbd5e1;
+      color: var(--text2);
     }
 
     .tag {
@@ -137,22 +127,22 @@
 
     .nA {
       background: rgba(34, 197, 94, .15);
-      color: #86efac;
+      color: var(--nA);
     }
 
     .nB {
       background: rgba(56, 189, 248, .15);
-      color: #7dd3fc;
+      color: var(--nB);
     }
 
     .nP {
       background: rgba(245, 158, 11, .15);
-      color: #fcd34d;
+      color: var(--nP);
     }
 
     .nD {
       background: rgba(239, 68, 68, .15);
-      color: #fca5a5;
+      color: var(--nD);
     }
 
     .small {
@@ -175,6 +165,7 @@
 <body>
   <div class="container">
     <div class="card">
+      <div style="float:right"><?= seg_tema_botao() ?></div>
       <h1>Dashboard Bibliométrico e Cienciométrico</h1>
       <p>Importe planilhas de Scopus, Lens e outras bases (<strong>.csv/.xlsx/.bib</strong>). O sistema normaliza campos, deduplica por DOI + título e aplica filtro temático + escore de relevância automaticamente.</p>
       <div id="dropzone" class="dropzone">
@@ -183,7 +174,7 @@
       </div>
 
       <details style="margin-top:10px;">
-        <summary style="cursor:pointer; color:#cbd5e1;">Parâmetros de cálculo (editáveis)</summary>
+        <summary style="cursor:pointer; color:var(--text2);">Parâmetros de cálculo (editáveis)</summary>
         <div class="row" style="margin-top:10px;">
           <label class="small">Peso C* <input id="wC" type="number" step="0.01" value="0.35" style="width:80px"></label>
           <label class="small">Peso R* <input id="wR" type="number" step="0.01" value="0.20" style="width:80px"></label>
@@ -196,8 +187,8 @@
           <label class="small">Periférico >= <input id="thP" type="number" value="30" style="width:80px"></label>
         </div>
 
-        <div class="row" style="margin-top:10px; border-top:1px solid #243041; padding-top:10px;">
-          <span class="small" style="font-weight:700; color:#cbd5e1;">Termos configuráveis (separe por vírgula)</span>
+        <div class="row" style="margin-top:10px; border-top:1px solid var(--borda); padding-top:10px;">
+          <span class="small" style="font-weight:700; color:var(--text2);">Termos configuráveis (separe por vírgula)</span>
           <label class="small" style="display:block; width:100%;"><input id="useValidatedTerms" type="checkbox" checked> Usar as listas de termos do método validado (18 / 20 / 40 / 15 termos). Desmarque para usar os campos abaixo.</label>
           <label class="small" style="display:block; width:100%;">Tema 1 <input id="termsFlood" type="text" value="flood,inundação,inundacao,enchente,flooding,inundation" style="width:100%"></label>
           <label class="small" style="display:block; width:100%;">Tema 2 <input id="termsForecast" type="text" value="forecast,forecasting,prediction,previsão,previsao,early warning" style="width:100%"></label>
@@ -207,8 +198,8 @@
           <label class="small" style="display:block; width:100%;">Dados tipo B <input id="termsInputB" type="text" value="satellite,dem,digital elevation,remote sensing,geospatial,gis" style="width:100%"></label>
         </div>
 
-        <div class="row" style="margin-top:10px; border-top:1px solid #243041; padding-top:10px;">
-          <span class="small" style="font-weight:700; color:#cbd5e1;">Referências históricas do artigo (somente leitura — NÃO são metas; servem para auditar o modo original com as exportações originais). "Após DOI" 12.612 é o valor declarado no relatório e não corresponde à execução original (ver docs/AUDITORIA.md).</span>
+        <div class="row" style="margin-top:10px; border-top:1px solid var(--borda); padding-top:10px;">
+          <span class="small" style="font-weight:700; color:var(--text2);">Referências históricas do artigo (somente leitura — NÃO são metas; servem para auditar o modo original com as exportações originais). "Após DOI" 12.612 é o valor declarado no relatório e não corresponde à execução original (ver docs/AUDITORIA.md).</span>
           <label class="small">Bruto <input id="targetRaw" type="number" value="16845" readonly style="width:90px"></label>
           <label class="small">Após DOI <input id="targetDoi" type="number" value="12612" readonly style="width:90px"></label>
           <label class="small">Após título <input id="targetTitle" type="number" value="11547" readonly style="width:90px"></label>
@@ -335,6 +326,13 @@
 
   <script src="vendor/chart-4.4.1.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" nonce="<?= htmlspecialchars(seg_nonce(), ENT_QUOTES) ?>"></script>
   <script nonce="<?= htmlspecialchars(seg_nonce(), ENT_QUOTES) ?>">
+    // Cores de texto/grade do gráfico acompanham o tema (só apresentação).
+    function corGrafico() {
+      const css = getComputedStyle(document.documentElement);
+      Chart.defaults.color = css.getPropertyValue('--muted').trim();
+      Chart.defaults.borderColor = css.getPropertyValue('--borda2').trim();
+    }
+    document.addEventListener('temamudou', () => { if (typeof chart !== 'undefined' && chart) { corGrafico(); chart.update(); } });
     const escapeHtml = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const fileInput = document.getElementById('fileInput');
     const runBtn = document.getElementById('runBtn');
@@ -495,6 +493,7 @@
         'Diferença em relação às referências históricas do artigo (obtido − declarado; NÃO são metas — divergência é achado a investigar. "Após DOI" 12.612 é o valor declarado, que não corresponde à execução original): ' + JSON.stringify(recon, null, 2)
       ].filter(Boolean).join('\n');
       if (chart) chart.destroy();
+      corGrafico();
       chart = new Chart(document.getElementById('nucleoChart'), {
         type: 'bar',
         data: {

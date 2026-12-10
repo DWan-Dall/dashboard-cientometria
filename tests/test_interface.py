@@ -209,3 +209,60 @@ def test_triagem_rapida(base, pagina, sinteticos, tmp_path):
     pg.click("#runBtn")
     expect(pg.locator("#status")).to_contain_text("bytes nulos", timeout=60000)
     assert [e for e in pg.erros if "422" not in e] == []      # o 422 esperado aparece como erro de rede no console
+
+
+@pytest.mark.parametrize("caminho", ["/", "/triagem_rapida.php"])
+def test_tema_segue_o_sistema_e_alterna_manualmente(base, navegador, caminho):
+    """Tema claro/escuro: padrão = preferência do sistema; o botão alterna e a escolha persiste.
+    Só apresentação (CSS); nenhum handler inline e nenhum erro/violação de CSP."""
+    fundo = "() => getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()"
+    for esquema, esperado in (("light", "#f8fafc"), ("dark", "#0f172a")):
+        ctx = navegador.new_context(color_scheme=esquema)
+        pg = ctx.new_page()
+        erros = []
+        pg.on("pageerror", lambda e, erros=erros: erros.append(str(e)))
+        pg.on("console", lambda m, erros=erros: erros.append(m.text) if m.type == "error" else None)
+        pg.goto(base + caminho)
+        assert pg.evaluate(fundo) == esperado
+        botao = pg.locator(".tema-btn")
+        expect(botao).to_have_text("Tema: automático")
+        assert botao.get_attribute("onclick") is None
+        botao.click()
+        expect(botao).to_have_text("Tema: claro")
+        assert pg.evaluate(fundo) == "#f8fafc"
+        botao.click()
+        expect(botao).to_have_text("Tema: escuro")
+        assert pg.evaluate(fundo) == "#0f172a"
+        pg.reload()  # a escolha manual persiste (localStorage)
+        expect(pg.locator(".tema-btn")).to_have_text("Tema: escuro")
+        assert pg.evaluate(fundo) == "#0f172a"
+        pg.locator(".tema-btn").click()  # volta ao automático
+        expect(pg.locator(".tema-btn")).to_have_text("Tema: automático")
+        assert pg.evaluate(fundo) == esperado
+        assert erros == []
+        ctx.close()
+
+
+def test_tabela_longa_pagina_e_rotulos_quebram(base, pagina):
+    """Só exibição: tabela com mais de 25 linhas é paginada no navegador (todas as linhas continuam no
+    HTML); rótulos de indicadores com "_" aparecem com espaços e quebram dentro do quadro."""
+    pg = pagina
+    pg.goto(base + "/")
+    pg.evaluate("""() => { document.getElementById('msg').innerHTML =
+        tabela(Array.from({length: 60}, (_, i) => ({id: i + 1, titulo: 'Título longo '.repeat(8)})))
+        + kpis({registros_sem_doi_descartados: 539}); }""")
+    linhas = pg.locator("#msg tbody tr")
+    assert linhas.count() == 60
+    expect(pg.locator("#msg tbody tr:visible")).to_have_count(25)
+    expect(pg.locator("#msg .pinfo")).to_have_text("1–25 de 60")
+    expect(pg.locator("#msg [data-pag='-1']")).to_be_disabled()
+    pg.click("#msg [data-pag='1']")
+    pg.click("#msg [data-pag='1']")
+    expect(pg.locator("#msg .pinfo")).to_have_text("51–60 de 60")
+    expect(pg.locator("#msg tbody tr:visible")).to_have_count(10)
+    expect(pg.locator("#msg [data-pag='1']")).to_be_disabled()
+    assert pg.locator("#msg td.longo").count() == 60
+    rotulo = pg.locator("#msg .kpi .l")
+    expect(rotulo).to_have_text("registros sem doi descartados")
+    assert pg.evaluate("() => { const l = document.querySelector('#msg .kpi .l'); return l.scrollWidth <= l.clientWidth; }")
+    assert pg.erros == []

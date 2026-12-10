@@ -6,46 +6,51 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="csrf-token" content="<?= htmlspecialchars($csrf, ENT_QUOTES) ?>" />
 <title><?= htmlspecialchars(seg_app_nome(), ENT_QUOTES) ?></title>
+<?php seg_tema_cabecalho(); ?>
 <style>
-  :root { --bg:#0f172a; --card:#111827; --borda:#243041; --muted:#94a3b8; --text:#e5e7eb;
-          --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444; --accent:#38bdf8; }
   * { box-sizing: border-box; }
   body { margin:0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-         background: linear-gradient(180deg,#020617,#0f172a); color:var(--text); }
+         background: linear-gradient(180deg,var(--bg2),var(--bg)); color:var(--text); }
   .app { display:grid; grid-template-columns: 240px 1fr; min-height:100vh; }
-  nav { background:#0b1220; border-right:1px solid var(--borda); padding:16px 10px; position:sticky; top:0; height:100vh; overflow:auto; }
+  nav { background:var(--nav); border-right:1px solid var(--borda); padding:16px 10px; position:sticky; top:0; height:100vh; overflow:auto; }
   nav h1 { font-size:16px; margin:4px 8px 4px; }
   nav .proj { font-size:12px; color:var(--muted); margin:0 8px 14px; min-height:16px; }
   nav button { display:block; width:100%; text-align:left; background:none; border:0; color:var(--text);
                padding:9px 10px; border-radius:8px; cursor:pointer; font-size:14px; }
-  nav button.ativo { background:#1e293b; color:var(--accent); }
-  nav button:disabled { color:#475569; cursor:not-allowed; }
+  nav button.ativo { background:var(--realce); color:var(--accent); }
+  nav button:disabled { color:var(--desab); cursor:not-allowed; }
   nav a { display:block; color:var(--muted); font-size:12px; margin:18px 10px 0; }
   main { padding:20px 24px 80px; max-width:1300px; }
-  .card { background:rgba(17,24,39,.9); border:1px solid #1f2937; border-radius:14px; padding:16px; margin-bottom:16px; }
+  .card { background:var(--card-a); border:1px solid var(--borda2); border-radius:14px; padding:16px; margin-bottom:16px; }
   h2 { margin:0 0 12px; font-size:20px; } h3 { margin:14px 0 8px; font-size:15px; }
   p, .small { color:var(--muted); font-size:13px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
-  .kpi { padding:10px; border-radius:10px; background:#0b1220; border:1px solid var(--borda); }
-  .kpi .l { color:var(--muted); font-size:12px; } .kpi .v { font-size:24px; font-weight:700; }
-  .btn { background:#0ea5e9; color:#06202d; border:0; border-radius:9px; font-weight:700; padding:8px 13px; cursor:pointer; }
-  .btn.sec { background:#1e293b; color:var(--text); border:1px solid var(--borda); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:10px; }
+  .kpi { padding:10px; border-radius:10px; background:var(--campo); border:1px solid var(--borda); }
+  .kpi { min-width:0; }
+  .kpi .l { color:var(--muted); font-size:12px; overflow-wrap:anywhere; line-height:1.3; } .kpi .v { font-size:24px; font-weight:700; }
+  .btn { background:var(--btn); color:var(--btn-texto); border:0; border-radius:9px; font-weight:700; padding:8px 13px; cursor:pointer; }
+  .btn.sec { background:var(--realce); color:var(--text); border:1px solid var(--borda); }
   .btn:disabled { opacity:.5; cursor:not-allowed; }
-  input, select, textarea { background:#0b1220; color:var(--text); border:1px solid var(--borda); border-radius:8px; padding:7px; font:inherit; }
-  label { font-size:13px; color:#cbd5e1; }
+  input, select, textarea { background:var(--campo); color:var(--text); border:1px solid var(--borda); border-radius:8px; padding:7px; font:inherit; }
+  label { font-size:13px; color:var(--text2); }
   .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:8px 0; }
   table { width:100%; border-collapse:collapse; font-size:12.5px; }
-  th, td { border-bottom:1px solid #1f2937; padding:6px; text-align:left; vertical-align:top; }
-  th { color:#cbd5e1; position:sticky; top:0; background:#111827; }
-  .tabela { max-height:420px; overflow:auto; border:1px solid #1f2937; border-radius:10px; }
-  .aviso { border-left:4px solid var(--warn); background:#1f1a0b; padding:10px 12px; border-radius:8px; font-size:13px; margin:10px 0; }
-  .erro { border-left:4px solid var(--bad); background:#200b0b; padding:10px 12px; border-radius:8px; font-size:13px; }
+  th, td { border-bottom:1px solid var(--borda2); padding:6px; text-align:left; vertical-align:top; overflow-wrap:break-word; }
+  td.longo { min-width:280px; max-width:520px; }
+  th { white-space:nowrap; }
+  th { color:var(--text2); position:sticky; top:0; background:var(--card); }
+  .tabela { max-height:70vh; overflow:auto; border:1px solid var(--borda2); border-radius:10px;
+            scrollbar-color:var(--borda) transparent; }
+  .pager { display:flex; gap:10px; align-items:center; justify-content:flex-end; margin:6px 0 2px; font-size:12px; color:var(--muted); }
+  .pager .btn { padding:4px 10px; font-size:12px; }
+  .aviso { border-left:4px solid var(--warn); background:var(--aviso-bg); padding:10px 12px; border-radius:8px; font-size:13px; margin:10px 0; }
+  .erro { border-left:4px solid var(--bad); background:var(--erro-bg); padding:10px 12px; border-radius:8px; font-size:13px; }
   .okb { color:var(--ok); } .badb { color:var(--bad); }
-  .tag { display:inline-block; padding:2px 7px; border-radius:99px; background:#1e293b; font-size:11px; margin-right:4px; }
+  .tag { display:inline-block; padding:2px 7px; border-radius:99px; background:var(--realce); font-size:11px; margin-right:4px; }
   .imgs { display:grid; grid-template-columns:repeat(auto-fill,minmax(420px,1fr)); gap:12px; }
   .imgs img { width:100%; background:white; border-radius:8px; }
   .secao { display:none; } .secao.ativa { display:block; }
-  pre { white-space:pre-wrap; font-size:12px; background:#0b1220; padding:10px; border-radius:8px; }
+  pre { white-space:pre-wrap; font-size:12px; background:var(--campo); padding:10px; border-radius:8px; }
   @media (max-width: 800px) { .app { grid-template-columns:1fr; } nav { position:static; height:auto; } }
 </style>
 </head>
@@ -53,6 +58,7 @@
 <div class="app">
   <nav>
     <h1><?= htmlspecialchars(seg_app_nome(), ENT_QUOTES) ?></h1>
+    <div style="margin:0 8px 10px"><?= seg_tema_botao() ?></div>
     <div class="proj" id="projAtual">nenhum projeto aberto</div>
     <button data-s="projetos" class="ativo">1. Projetos</button>
     <button data-s="importacao" data-p>2. Importação e diagnóstico</button>
@@ -197,13 +203,38 @@ async function api(acao, dados = {}, form = null) {
   if (j.erro) throw new Error(j.erro);
   return j;
 }
+// Tabelas: só exibição. Acima de POR_PAGINA linhas, pagina no navegador (todas as linhas recebidas continuam
+// no HTML; só ficam ocultas), com navegação por botões delegados (sem handlers inline).
+const POR_PAGINA = 25;
+function celula(v) {
+  const t = typeof v === 'object' && v !== null ? JSON.stringify(v) : v;
+  const longo = typeof t === 'string' && t.length > 60;
+  return `<td${longo ? ' class="longo"' : ''}>${typeof v === 'object' && v !== null ? esc(t) : fmt(t)}</td>`;
+}
 function tabela(linhas, colunas) {
   if (!linhas || !linhas.length) return '<p class="small">sem dados</p>';
   colunas = colunas || Object.keys(linhas[0]);
-  return `<div class="tabela"><table><thead><tr>${colunas.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${
-    linhas.map(l => `<tr>${colunas.map(c => `<td>${typeof l[c] === 'object' && l[c] !== null ? esc(JSON.stringify(l[c])) : fmt(l[c])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const pag = linhas.length > POR_PAGINA;
+  const corpo = linhas.map((l, i) => `<tr${pag && i >= POR_PAGINA ? ' hidden' : ''}>${colunas.map(c => celula(l[c])).join('')}</tr>`).join('');
+  const t = `<div class="tabela"><table><thead><tr>${colunas.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${corpo}</tbody></table></div>`;
+  if (!pag) return t;
+  return `<div class="tabpag" data-pagina="0">${t}<div class="pager"><button class="btn sec" data-pag="-1" disabled>‹ anterior</button>`
+    + `<span class="pinfo">1–${POR_PAGINA} de ${linhas.length.toLocaleString('pt-BR')}</span>`
+    + `<button class="btn sec" data-pag="1">próxima ›</button></div></div>`;
 }
-function kpis(obj) { return `<div class="grid">${Object.entries(obj).map(([k, v]) => `<div class="kpi"><div class="l">${esc(k)}</div><div class="v">${fmt(v)}</div></div>`).join('')}</div>`; }
+function paginar(b) {
+  const w = b.closest('.tabpag'); if (!w) return;
+  const linhas = w.querySelectorAll('tbody tr'), n = linhas.length, ult = Math.ceil(n / POR_PAGINA) - 1;
+  const p = Math.min(ult, Math.max(0, Number(w.dataset.pagina) + Number(b.dataset.pag)));
+  w.dataset.pagina = p;
+  linhas.forEach((tr, i) => { tr.hidden = i < p * POR_PAGINA || i >= (p + 1) * POR_PAGINA; });
+  w.querySelector('.pinfo').textContent = `${(p * POR_PAGINA + 1).toLocaleString('pt-BR')}–${Math.min(n, (p + 1) * POR_PAGINA).toLocaleString('pt-BR')} de ${n.toLocaleString('pt-BR')}`;
+  w.querySelector('[data-pag="-1"]').disabled = p === 0;
+  w.querySelector('[data-pag="1"]').disabled = p === ult;
+  w.querySelector('.tabela').scrollTop = 0;
+}
+// rótulos dos indicadores: chave com "_" exibida com espaços (só apresentação; a chave não muda)
+function kpis(obj) { return `<div class="grid">${Object.entries(obj).map(([k, v]) => `<div class="kpi"><div class="l" title="${esc(k)}">${esc(k.replaceAll('_', ' '))}</div><div class="v">${fmt(v)}</div></div>`).join('')}</div>`; }
 function seguro(fn) { return async (...a) => { try { msg(''); await fn(...a); } catch (e) { msg(esc(e.message), 'erro'); } }; }
 
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
@@ -441,6 +472,8 @@ const ACOES_BOTAO = {abrirProjeto: x => abrirProjeto(x), desativar: x => desativ
 document.addEventListener('click', ev => {
   const b = ev.target.closest('button[data-acao]');
   if (b && ACOES_BOTAO[b.dataset.acao]) ACOES_BOTAO[b.dataset.acao](b.dataset.arg);
+  const pg = ev.target.closest('button[data-pag]');
+  if (pg) paginar(pg);
 });
 habilitar(); carregarProjetos();
 </script>
