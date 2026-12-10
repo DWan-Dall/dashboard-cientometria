@@ -221,6 +221,47 @@ dependente da implementação/plataforma, e o Louvain é sensível à ordem de i
 **Situação:** não corrigido, porque uma ordem determinística mudaria os agrupamentos já relatados — decisão da autora.
 Até lá, citar o mapa temático com o identificador da execução.
 
+### Achado 16 — ordem de termos empatados nos agrupamentos depende de `PYTHONHASHSEED`
+**Evidência (10/12/2026, `scripts/avaliacao_experimental.py --so reprodutibilidade`, dados sintéticos):** duas
+execuções do mesmo projeto em processos limpos, com `PYTHONHASHSEED` 0 e 4242, dão contagens, estratos, hash do
+corpus, ranking e os 45 CSV/JSON de triagem idênticos byte a byte. Mudam `coocorrencia_clusters.csv`,
+`coocorrencia_componentes.csv`, `coocorrencia_mapa_tematico.csv` e a tabela do mapa temático do capítulo — mas
+com **a mesma partição e os mesmos números** (centralidade, densidade, quadrante). Muda só a ordem dos termos
+com a mesma frequência dentro de um agrupamento e, com ela, o rótulo ("3 termos mais frequentes").
+
+**Causa:** `bibliometria._comunidades` monta o dicionário termo → agrupamento iterando um `set` de strings, cuja
+ordem depende de `PYTHONHASHSEED`; a ordenação seguinte (`sort_values` por agrupamento e frequência) preserva
+essa ordem nos empates. É um mecanismo diferente do achado 15 (que muda a partição pela ordem das arestas) e
+corrige a afirmação de que "na mesma máquina o resultado é estável" para os rótulos.
+
+**Situação:** não corrigido. Desempate determinístico (por termo) não muda partição nem números, mas muda o
+texto dos rótulos já relatados — decisão da autora. Até lá: citar o mapa com o ID da execução e, se for comparar
+execuções, comparar a partição (o script faz isso), não o arquivo.
+
+### Achado 17 — limites da deduplicação medidos em conjunto controlado
+**Evidência (10/12/2026, `docs/avaliacao/RESULTADOS.md` §1):** 290 registros anotados (195 obras) nos formatos
+de Lens, Scopus, IEEE e SciELO, com casos difíceis conhecidos (`tests/conjunto_controlado.py`). Pares de
+registros: original P = 0,21, R = 0,65, F1 = 0,32, 20 de 195 obras perdidas; corrigida P = 0,95, R = 0,88,
+F1 = 0,91, nenhuma obra perdida. No original, as fusões indevidas vêm do título IEEE não lido (todos os registros
+IEEE caem no mesmo grupo de título ausente — comportamento do script original, achado 11), e as perdas, do
+descarte de registros sem DOI (achado 13). Esses dois pontos já eram conhecidos; o conjunto os quantifica.
+
+**Limites que valem também para o modo corrigido** (não são falhas de implementação; são regras do método):
+- títulos idênticos com DOIs **diferentes** são fundidos (ex.: "Editorial", "Introduction"): a etapa de título
+  não considera conflito de DOI (5 de 5 pares fundidos indevidamente);
+- a chave de título só ignora caixa: acentos (0 de 5) e pontuação (ponto final, ":" → " -") não são
+  normalizados; variações só de caixa são fundidas;
+- preprint com título alterado não é reconhecido (0 de 4); com o mesmo título, é fundido à versão publicada;
+- a lista de pares para revisão (`correspondencias_duvidosas`) encontrou 12 dos 13 pares que restaram no modo
+  corrigido (revocação 0,92; precisão 0,35) — confirma que a revisão humana fecha a maior parte da lacuna;
+- essa lista ignora blocos com mais de 3.000 títulos com a mesma primeira palavra significativa: com 50.000
+  registros sintéticos, 10.329 ficaram fora. Com as exportações reais, conferir "maior bloco" em
+  `--so desempenho_real` antes de afirmar que a revisão foi completa.
+
+**Situação:** registrado. Mudar a chave de título ou exigir DOI compatível altera números → nova versão do método
+(`versao.py`, METHODOLOGY §3), decisão da autora. Os números globais dependem da composição do conjunto
+controlado; os resultados **por categoria** são a evidência robusta.
+
 ## 4. O que foi e o que não foi verificado
 
 | Verificação | Situação |
@@ -236,6 +277,8 @@ Até lá, citar o mapa temático com o identificador da execução.
 | Segurança da interface/API (§5) | ✓ 10 achados corrigidos, 38 testes |
 | Persistência (§6) | ✓ 3 achados corrigidos, 12 testes |
 | Docker | ✓ build, inicialização, testes dentro do contêiner, fim a fim |
+| Avaliação experimental (deduplicação P/R/F1, reprodutibilidade, mutações, Monte Carlo, desempenho, consistência) | ✓ com dados controlados/sintéticos (`docs/avaliacao/`); sensibilidade e tempo com as exportações reais: **pendente** (comandos em `docs/avaliacao/README.md`) |
+| Estudo com usuários (SUS) | **pendente** — instrumento em `docs/avaliacao/SUS.md` |
 
 ## 5. Revisão de segurança (rodada 2, 10/11/2026)
 
