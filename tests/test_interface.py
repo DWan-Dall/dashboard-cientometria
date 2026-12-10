@@ -118,6 +118,8 @@ def test_fluxo_completo_do_dashboard(base, pagina, sinteticos, tmp_path):
     expect(pg.locator("#tStatus")).to_contain_text("concluído", timeout=180000)
     assert (_kpi(pg, "Núcleo A"), _kpi(pg, "Núcleo B"), _kpi(pg, "Periférico"), _kpi(pg, "Descarte")) == ("3", "19", "56", "49")
     assert pg.locator("#triagemOut .tag", has_text="original-2026.01").count() == 1
+    # selo do estrato junto ao título no corpus (valor vindo do Python, só exibido)
+    expect(pg.locator("#triagemOut td .fx-A").first).to_have_text("Núcleo A")
     # robustez: comparar modos
     pg.click("nav >> text=4. Robustez")
     pg.click("#btModos")
@@ -292,4 +294,24 @@ def test_tabela_paginacao_colunas_e_rotulos(base, pagina):
     rotulo = pg.locator("#msg .kpi .l")
     expect(rotulo).to_have_text("registros sem doi descartados")
     assert pg.evaluate("() => { const l = document.querySelector('#msg .kpi .l'); return l.scrollWidth <= l.clientWidth; }")
+    assert pg.erros == []
+
+
+def test_termos_do_projeto_vem_da_receita_e_voltar_da_triagem_rapida(base, pagina):
+    """Os campos de termos da triagem de projeto vêm preenchidos com a receita do modo (ação 'receita',
+    lida do pacote Python) e podem ser restaurados; a triagem rápida tem link de volta ao painel."""
+    from cientometria.config import Config
+    pg = pagina
+    pg.goto(base + "/")
+    original = ", ".join(Config.do_modo("original").exclusao)
+    expect(pg.locator("#tmExcl")).to_have_value(original)
+    assert pg.input_value("#tmTema").startswith(Config.do_modo("original").nucleo["flood_prediction"][0])
+    # editar e depois "recarregar listas do modo" volta à receita (seção oculta sem projeto: evento direto)
+    pg.fill("#tmExcl", "editado", force=True)
+    pg.dispatch_event("#btReceita", "click")
+    expect(pg.locator("#tmExcl")).to_have_value(original)
+    assert not pg.is_checked("#tTermos")  # só aplica se a pessoa marcar
+    pg.goto(base + "/triagem_rapida.php")
+    pg.click("a.voltar")
+    expect(pg.locator("nav h1")).to_be_visible()
     assert pg.erros == []

@@ -159,6 +159,12 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
+    .voltar {
+      display: inline-block;
+      margin-bottom: 6px;
+      color: var(--accent);
+      font-size: 14px;
+    }
   </style>
 </head>
 
@@ -166,6 +172,7 @@
   <div class="container">
     <div class="card">
       <div style="float:right"><?= seg_tema_botao() ?></div>
+      <a class="voltar" href="./">← Voltar ao painel de projetos</a>
       <h1>Dashboard Bibliométrico e Cienciométrico</h1>
       <p>Importe planilhas de Scopus, Lens e outras bases (<strong>.csv/.xlsx/.bib</strong>). O sistema normaliza campos, deduplica por DOI + título e aplica filtro temático + escore de relevância automaticamente.</p>
       <div id="dropzone" class="dropzone">

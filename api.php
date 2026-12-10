@@ -9,7 +9,7 @@ ini_set('display_errors', '0');
 const ACOES = ['listar_projetos', 'criar_projeto', 'projeto', 'atualizar_projeto', 'importar', 'remover_arquivo',
                'diagnosticar', 'executar', 'execucoes', 'execucao', 'comparar', 'reproduzir', 'comparar_modos',
                'verificar_execucao', 'inventario_execucao', 'exportar_execucao', 'receber_pacote',
-               'inspecionar_pacote', 'restaurar_pacote', 'descartar_pacote', 'reexecutar'];
+               'inspecionar_pacote', 'restaurar_pacote', 'descartar_pacote', 'reexecutar', 'receita'];
 
 function raizProjetos() {
   $r = getenv('CIENTOMETRIA_PROJETOS');

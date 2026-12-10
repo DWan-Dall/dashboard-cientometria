@@ -58,6 +58,11 @@
   .tag { display:inline-block; padding:2px 7px; border-radius:99px; background:var(--realce); font-size:11px; margin-right:4px; }
   .imgs { display:grid; grid-template-columns:repeat(auto-fill,minmax(420px,1fr)); gap:12px; }
   .imgs img { width:100%; background:white; border-radius:8px; }
+  .termos label { display:block; margin:6px 0; }
+  .termos textarea { display:block; width:100%; margin-top:3px; }
+  .fx { display:inline-block; margin-top:4px; padding:1px 8px; border-radius:99px; font-size:11px; font-weight:700; white-space:nowrap; }
+  .fx-A { background:rgba(34,197,94,.15); color:var(--nA); } .fx-B { background:rgba(56,189,248,.15); color:var(--nB); }
+  .fx-P { background:rgba(245,158,11,.15); color:var(--nP); } .fx-D { background:rgba(239,68,68,.15); color:var(--nD); }
   .secao { display:none; } .secao.ativa { display:block; }
   pre { white-space:pre-wrap; font-size:12px; background:var(--campo); padding:10px; border-radius:8px; }
   @media (max-width: 800px) { .app { grid-template-columns:1fr; } nav { position:static; height:auto; } }
@@ -141,6 +146,17 @@
             <label>Periférico ≥ <input id="cP" type="number" value="30" style="width:70px"></label></div>
           <div class="row"><label>Sorteios de sensibilidade <input id="nSens" type="number" value="2000" style="width:90px"></label></div>
           <div class="row"><label><input type="checkbox" id="tPers"> aplicar estes pesos/cortes (senão, os da receita do modo)</label></div>
+          <div class="termos">
+            <div class="row"><b class="small">Termos (separe por vírgula; cada campo vem preenchido com a lista do modo escolhido)</b>
+              <button class="btn sec" id="btReceita" type="button">recarregar listas do modo</button></div>
+            <label>Tema (ex.: inundação + previsão) <textarea id="tmTema" rows="3"></textarea></label>
+            <label>Métodos / abordagem <textarea id="tmMetodo" rows="2"></textarea></label>
+            <label>Dados tipo A (ex.: hidrológicos) <textarea id="tmDadosA" rows="2"></textarea></label>
+            <label>Dados tipo B (ex.: geoespaciais) <textarea id="tmDadosB" rows="2"></textarea></label>
+            <label>Exclusão <textarea id="tmExcl" rows="2"></textarea></label>
+            <div class="row"><label><input type="checkbox" id="tTermos"> aplicar estes termos (senão, os da receita do modo). A
+              execução fica “personalizada” e as listas usadas ficam no manifesto.</label></div>
+          </div>
         </details>
         <div class="row"><label><input type="checkbox" id="tNormKw"> normalizar variantes de palavras-chave (hífen/espaço,
           plural, siglas) na coocorrência e no mapa temático</label>
@@ -227,13 +243,20 @@ function celula(v, i, oculta, col) {
   const longo = typeof t === 'string' && t.length > 60;
   return `<td data-c="${i}"${longo ? ' class="longo"' : ''}${oculta ? ' hidden' : ''}>${typeof v === 'object' && v !== null ? esc(t) : fmt(t)}</td>`;
 }
-function tabela(linhas, colunas) {
+// selo do estrato (faixa) abaixo do título: só exibição do valor já calculado pelo pacote Python
+const CLASSE_FAIXA = {'Núcleo A': 'A', 'Núcleo B': 'B', 'Periférico': 'P', 'Descarte': 'D'};
+function tituloComFaixa(v, l) {
+  const f = l.fascia ?? l.faixa ?? l.estrato;
+  return esc(v) + (f ? `<br><span class="fx fx-${CLASSE_FAIXA[f] || 'D'}">${esc(f)}</span>` : '');
+}
+// `render` (opcional): {coluna: (valor, linha) => HTML JÁ ESCAPADO}
+function tabela(linhas, colunas, render) {
   if (!linhas || !linhas.length) return '<p class="small">sem dados</p>';
   colunas = colunas || Object.keys(linhas[0]);
   const ocultas = new Set(prefLer(chaveColunas(colunas), []));
   const oc = colunas.map(c => ocultas.has(c) && ocultas.size < colunas.length);
   const pp = porPagina(), lim = pp || linhas.length;
-  const corpo = linhas.map((l, i) => `<tr${i >= lim ? ' hidden' : ''}>${colunas.map((c, j) => celula(l[c], j, oc[j], c)).join('')}</tr>`).join('');
+  const corpo = linhas.map((l, i) => `<tr${i >= lim ? ' hidden' : ''}>${colunas.map((c, j) => render && render[c] ? `<td data-c="${j}" class="longo"${oc[j] ? ' hidden' : ''}>${render[c](l[c], l)}</td>` : celula(l[c], j, oc[j], c)).join('')}</tr>`).join('');
   const t = `<div class="tabela"><table><thead><tr>${colunas.map((c, j) => `<th data-c="${j}"${oc[j] ? ' hidden' : ''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${corpo}</tbody></table></div>`;
   const comPagina = linhas.length > OPCOES_PAGINA[0], comColunas = colunas.length > 4;
   if (!comPagina && !comColunas) return t;
@@ -349,12 +372,28 @@ $('btDiag').onclick = seguro(async () => {
 });
 
 // ---- triagem ----
+// Preenche pesos, cortes e listas de termos com a receita do modo (lida do pacote Python; nada é calculado aqui).
+async function carregarReceita() {
+  const r = (await api('receita', {modo: $('tModo').value})).params, t = r.terms;
+  $('wC').value = r.weights.c; $('wR').value = r.weights.r; $('wT').value = r.weights.t; $('wA').value = r.weights.a;
+  $('cA').value = r.thresholds.nucleo_a; $('cB').value = r.thresholds.nucleo_b; $('cP').value = r.thresholds.periferico;
+  $('tmTema').value = t.topic1.concat(t.topic2).join(', '); $('tmMetodo').value = t.method.join(', ');
+  $('tmDadosA').value = t.input_a.join(', '); $('tmDadosB').value = t.input_b.join(', '); $('tmExcl').value = t.exclude.join(', ');
+}
+$('btReceita').onclick = seguro(carregarReceita);
+$('tModo').addEventListener('change', seguro(carregarReceita));
 $('btExec').onclick = seguro(async () => {
   const params = {modo: $('tModo').value, n_sensibilidade: Number($('nSens').value || 0),
                   normalizar_palavras_chave: $('tNormKw').checked};
   if ($('tPers').checked) {
     params.weights = {c: +$('wC').value, r: +$('wR').value, t: +$('wT').value, a: +$('wA').value};
     params.thresholds = {nucleo_a: +$('cA').value, nucleo_b: +$('cB').value, periferico: +$('cP').value};
+  }
+  if ($('tTermos').checked) {
+    const lista = id => $(id).value.split(',').map(x => x.trim()).filter(Boolean);
+    params.terms = {topic1: lista('tmTema'), method: lista('tmMetodo'), input_a: lista('tmDadosA'),
+                    input_b: lista('tmDadosB'), exclude: lista('tmExcl')};
+    if (!params.terms.topic1.length) throw new Error('Informe ao menos um termo de tema (ou desmarque "aplicar estes termos").');
   }
   $('btExec').disabled = true; $('tStatus').textContent = 'executando (pode levar minutos)…';
   try {
@@ -377,7 +416,7 @@ function mostrarExecucao(j) {
   if (Object.keys(m.alteracoes_em_relacao_a_receita || {}).length)
     h += '<h3>Alterações em relação à receita</h3>' + tabela(Object.entries(m.alteracoes_em_relacao_a_receita).map(([k, v]) => ({parametro: k, receita: v.receita, usado: v.usado})));
   h += '<h3>Fontes (ordem de processamento)</h3>' + tabela(m.fontes.map(f => ({arquivo: f.arquivo, base: f.rotulo, registros: f.registros, sha256: f.sha256.slice(0, 16) + '…', avisos: f.avisos.join('; ')})));
-  h += '<h3>Corpus ordenado pelo escore</h3>' + tabela(j.corpus || []) + '</div>';
+  h += '<h3>Corpus ordenado pelo escore</h3>' + tabela(j.corpus || [], null, {title: tituloComFaixa}) + '</div>';
   $('triagemOut').innerHTML = h;
   // robustez
   const d = j.diagnosticos || {};
@@ -531,7 +570,7 @@ document.addEventListener('click', ev => {
   const tc = ev.target.closest('button[data-cols]');
   if (tc) { const w = tc.closest('.tabbox'); w.querySelectorAll('[data-col]').forEach(c => { c.checked = true; }); aplicarColunas(w); }
 });
-habilitar(); carregarProjetos();
+habilitar(); carregarProjetos(); seguro(carregarReceita)();
 </script>
 </body>
 </html>

@@ -118,6 +118,10 @@ Abra http://localhost:8000. Seções: **Projetos → Importação e diagnóstico
 Análises bibliométricas → Execuções e comparação → Relatórios**. A página `triagem_rapida.php` faz uma triagem
 avulsa, sem projeto. Os projetos ficam em `./projetos` (ou em `$CIENTOMETRIA_PROJETOS`), fora do Git.
 
+Termos da triagem de projeto: em **Triagem → Parâmetros**, os campos de termos (tema, métodos, dados A/B, exclusão)
+vêm preenchidos com as listas do modo escolhido. Para outro assunto, edite-os e marque "aplicar estes termos": a
+execução fica *personalizada* e as listas usadas vão para o manifesto. Sem marcar, vale a receita do modo.
+
 Tema claro/escuro: por padrão segue a preferência do sistema operacional/navegador; o botão **Tema** (no menu
 lateral e no topo da triagem rápida) alterna automático → claro → escuro, e a escolha fica salva no navegador.
 Para capturas de tela em artigos, o tema claro costuma imprimir melhor. É só apresentação: não altera dados nem
