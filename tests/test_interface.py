@@ -120,6 +120,8 @@ def test_fluxo_completo_do_dashboard(base, pagina, sinteticos, tmp_path):
     assert pg.locator("#triagemOut .tag", has_text="original-2026.01").count() == 1
     # selo do estrato junto ao título no corpus (valor vindo do Python, só exibido)
     expect(pg.locator("#triagemOut td .fx-A").first).to_have_text("Núcleo A")
+    # coluna fascia oculta por padrão só na tela (o selo já mostra o estrato)
+    assert pg.locator("#triagemOut th:visible", has_text="fascia").count() == 0
     # robustez: comparar modos
     pg.click("nav >> text=4. Robustez")
     pg.click("#btModos")
@@ -156,7 +158,9 @@ def test_fluxo_completo_do_dashboard(base, pagina, sinteticos, tmp_path):
     expect(pg.locator("#cmpOut")).to_contain_text("Exportações de origem", timeout=60000)
     # relatórios: links funcionam
     pg.click("nav >> text=7. Relatórios")
-    href = pg.locator("#relOut a", has_text="resultados.xlsx").get_attribute("href")
+    href = pg.locator("#relOut a.download", has_text="Planilha completa").get_attribute("href")
+    assert "resultados.xlsx" in href
+    expect(pg.locator("#relOut button.download[data-acao=exportar]")).to_have_count(1)
     resp = pg.request.get(base + "/" + href)
     assert resp.status == 200 and resp.headers["content-type"].startswith("application/vnd.openxmlformats")
     # exportar ZIP (download pelo navegador) e restaurar noutro projeto pela interface

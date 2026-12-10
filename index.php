@@ -63,6 +63,11 @@
   .fx { display:inline-block; margin-top:4px; padding:1px 8px; border-radius:99px; font-size:11px; font-weight:700; white-space:nowrap; }
   .fx-A { background:rgba(34,197,94,.15); color:var(--nA); } .fx-B { background:rgba(56,189,248,.15); color:var(--nB); }
   .fx-P { background:rgba(245,158,11,.15); color:var(--nP); } .fx-D { background:rgba(239,68,68,.15); color:var(--nD); }
+  .downloads { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:10px; margin-bottom:12px; }
+  .download { display:flex; flex-direction:column; gap:4px; text-align:left; padding:12px; border-radius:10px; border:1px solid var(--borda);
+              background:var(--campo); color:var(--text); text-decoration:none; font:inherit; cursor:pointer; }
+  .download:hover { border-color:var(--accent); }
+  details > summary { cursor:pointer; margin:6px 0; }
   .secao { display:none; } .secao.ativa { display:block; }
   pre { white-space:pre-wrap; font-size:12px; background:var(--campo); padding:10px; border-radius:8px; }
   @media (max-width: 800px) { .app { grid-template-columns:1fr; } nav { position:static; height:auto; } }
@@ -250,10 +255,11 @@ function tituloComFaixa(v, l) {
   return esc(v) + (f ? `<br><span class="fx fx-${CLASSE_FAIXA[f] || 'D'}">${esc(f)}</span>` : '');
 }
 // `render` (opcional): {coluna: (valor, linha) => HTML JÁ ESCAPADO}
-function tabela(linhas, colunas, render) {
+// `padraoOcultas` (opcional): colunas ocultas enquanto a pessoa não escolher outras (só na tela)
+function tabela(linhas, colunas, render, padraoOcultas) {
   if (!linhas || !linhas.length) return '<p class="small">sem dados</p>';
   colunas = colunas || Object.keys(linhas[0]);
-  const ocultas = new Set(prefLer(chaveColunas(colunas), []));
+  const ocultas = new Set(prefLer(chaveColunas(colunas), padraoOcultas || []));
   const oc = colunas.map(c => ocultas.has(c) && ocultas.size < colunas.length);
   const pp = porPagina(), lim = pp || linhas.length;
   const corpo = linhas.map((l, i) => `<tr${i >= lim ? ' hidden' : ''}>${colunas.map((c, j) => render && render[c] ? `<td data-c="${j}" class="longo"${oc[j] ? ' hidden' : ''}>${render[c](l[c], l)}</td>` : celula(l[c], j, oc[j], c)).join('')}</tr>`).join('');
@@ -416,7 +422,8 @@ function mostrarExecucao(j) {
   if (Object.keys(m.alteracoes_em_relacao_a_receita || {}).length)
     h += '<h3>Alterações em relação à receita</h3>' + tabela(Object.entries(m.alteracoes_em_relacao_a_receita).map(([k, v]) => ({parametro: k, receita: v.receita, usado: v.usado})));
   h += '<h3>Fontes (ordem de processamento)</h3>' + tabela(m.fontes.map(f => ({arquivo: f.arquivo, base: f.rotulo, registros: f.registros, sha256: f.sha256.slice(0, 16) + '…', avisos: f.avisos.join('; ')})));
-  h += '<h3>Corpus ordenado pelo escore</h3>' + tabela(j.corpus || [], null, {title: tituloComFaixa}) + '</div>';
+  h += '<h3>Corpus ordenado pelo escore</h3>' + '<p class="small">Colunas ocultas aqui continuam em todas as exportações (planilha, CSV, PDF, ZIP).</p>'
+    + tabela(j.corpus || [], null, {title: tituloComFaixa}, ['fascia']) + '</div>';
   $('triagemOut').innerHTML = h;
   // robustez
   const d = j.diagnosticos || {};
@@ -441,8 +448,29 @@ function mostrarExecucao(j) {
     || '<p class="small">Esta execução não tem figuras do capítulo. Em geral é porque ela foi gerada antes desse recurso existir; '
      + 'use <b>Reexecutar</b> em “6. Execuções e comparação” para criar uma nova execução (novo ID, mesmos arquivos e parâmetros) '
      + 'com as figuras. Também não há figura quando faltam dados para ela (ex.: sem palavras-chave).</p>';
-  $('relOut').innerHTML = (j.relatorios || []).length ? '<ul>' + j.relatorios.map(f => `<li><a href="${url(f)}">${esc(f)}</a></li>`).join('') + '</ul>'
-    + '<h3>Manifesto de reprodução</h3><pre>' + esc(JSON.stringify(m, null, 1)) + '</pre>' : '<p class="small">sem relatórios</p>';
+  $('relOut').innerHTML = relatorios(j.relatorios || [], url, m);
+}
+
+// ---- relatórios: downloads agrupados (os arquivos são gerados pelo pacote Python na execução) ----
+const PRINCIPAIS = [
+  ['relatorios/resultados.xlsx', 'Planilha completa (XLSX)', 'procedência (ferramenta, versão, modo, hashes, fontes com SHA-256), corpus com todas as colunas, Núcleo A, contagens, estratos e todas as análises bibliométricas, uma aba cada'],
+  ['relatorios/relatorio.pdf', 'Relatório em PDF', 'relatório metodológico com os gráficos'],
+  ['relatorios/relatorio_metodologico.md', 'Relatório metodológico (Markdown)', 'texto editável do relatório'],
+  ['relatorios/parametros.json', 'Parâmetros (JSON)', 'configuração completa usada na execução'],
+];
+function relatorios(arqs, url, m) {
+  if (!arqs.length) return '<p class="small">sem relatórios</p>';
+  const tem = new Set(arqs);
+  let h = '<div class="downloads">' + PRINCIPAIS.filter(([f]) => tem.has(f)).map(([f, t, d]) =>
+    `<a class="download" href="${url(f)}"><b>${esc(t)}</b><span class="small">${esc(d)}</span></a>`).join('')
+    + `<button class="download" data-acao="exportar" data-arg="${esc(m.id)}"><b>Pacote ZIP completo</b><span class="small">tudo acima + gráficos, CSVs, manifesto com SHA-256 de cada arquivo (permite verificar e reexecutar)</span></button></div>`;
+  const grupo = (titulo, lista) => lista.length ? `<details><summary>${esc(titulo)} (${lista.length})</summary><ul>`
+    + lista.map(f => `<li><a href="${url(f)}">${esc(f.split('/').pop())}</a></li>`).join('') + '</ul></details>' : '';
+  h += grupo('Tabelas CSV, uma por análise', arqs.filter(f => f.startsWith('relatorios/csv/')));
+  h += grupo('Figuras do capítulo e tabelas', arqs.filter(f => f.startsWith('relatorios/figuras_capitulo/')));
+  h += grupo('Outros arquivos', arqs.filter(f => !tem.has(f) || (!PRINCIPAIS.some(([x]) => x === f)
+    && !f.startsWith('relatorios/csv/') && !f.startsWith('relatorios/figuras_capitulo/'))));
+  return h + `<details><summary>Manifesto de reprodução (JSON)</summary><pre>${esc(JSON.stringify(m, null, 1))}</pre></details>`;
 }
 
 // ---- robustez: modos ----

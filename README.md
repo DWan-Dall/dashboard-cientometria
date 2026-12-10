@@ -122,6 +122,12 @@ Termos da triagem de projeto: em **Triagem → Parâmetros**, os campos de termo
 vêm preenchidos com as listas do modo escolhido. Para outro assunto, edite-os e marque "aplicar estes termos": a
 execução fica *personalizada* e as listas usadas vão para o manifesto. Sem marcar, vale a receita do modo.
 
+Exportação: em **Relatórios**, a planilha completa (`resultados.xlsx`) abre com as abas `procedencia`
+(ferramenta, versão, modo, versão do método, hash do corpus, impressão digital das entradas, dependências) e
+`procedencia_fontes` (arquivos com SHA-256), seguidas do corpus com todas as colunas e de uma aba por análise.
+Também há PDF, Markdown, `parametros.json`, CSVs e o pacote ZIP completo. Ocultar colunas na tela não afeta
+as exportações.
+
 Tema claro/escuro: por padrão segue a preferência do sistema operacional/navegador; o botão **Tema** (no menu
 lateral e no topo da triagem rápida) alterna automático → claro → escuro, e a escolha fica salva no navegador.
 Para capturas de tela em artigos, o tema claro costuma imprimir melhor. É só apresentação: não altera dados nem
