@@ -380,6 +380,17 @@ corrigido o corpus cresce 45% e o Núcleo A cai para 1 artigo (Mosavi et al. 201
 ±15% → mínimo 11, média 12,18, Núcleo A entre 9 e 41; Dirichlet → média 9,0; pesos iguais → Núcleo A com 308
 artigos. A rodada com 10.000 sorteios (`208d5d8cc8c7`) é a que deve ser citada como "10.000 simulações".
 
+**Rodada com 10.000 sorteios (seed 42, k = 13, modo original)**, conferida pela autora na interface ("Robustez e
+modos", 10/12/2026) — são os números citados no artigo:
+
+| cenário | ranking (média / mín.) | todos os 13 retidos | ≥ 11 retidos | corte ≥ 70 (média) | Núcleo A (mín.–máx.) |
+|---|---:|---:|---:|---:|---:|
+| uniforme ±15% | 12,175 / 11 | 24,8% | 100% | 11,602 | 7–45 |
+| Dirichlet | 9,085 / 0 | 0,4% | 35,6% | 11,678 | 3–1.996 |
+
+Pesos iguais: 11 retidos no ranking, 13 pelo corte, Núcleo A com 308 artigos. Diferenças em relação à rodada
+de 2.000 sorteios (12,18; 9–41; 9,0; 3–1.997) vêm só do número de sorteios.
+
 ### 8.1 Antes × depois das correções (09/12/2026)
 
 Rodado pela autora com `scripts/comparar_modos_artigo.py` sobre as mesmas 8 exportações (SHA-256 acima) e
