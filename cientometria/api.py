@@ -25,6 +25,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from . import leituras
 from .config import Config
 from .parametros import config_de_parametros, parametros_usados
 from .projetos import Projeto
@@ -40,6 +41,7 @@ def _resultado_execucao(p: Projeto, id_: str, limite_top: int = 500) -> dict:
     man = json.loads((pasta / "manifesto.json").read_text(encoding="utf-8"))
     out = {"manifesto": man, "pasta": pasta.name}
     corpus = pasta / "corpus.csv"
+    c = None
     if corpus.exists():
         c = pd.read_csv(corpus)
         if len(c):
@@ -64,7 +66,23 @@ def _resultado_execucao(p: Projeto, id_: str, limite_top: int = 500) -> dict:
     out["graficos"] = sorted(x.name for x in g.glob("*.png")) if g.exists() else []
     r = pasta / "relatorios"
     out["relatorios"] = sorted(str(x.relative_to(pasta)) for x in r.rglob("*") if x.is_file()) if r.exists() else []
+    out["leituras"] = _leituras(pasta, man, c, out)
     return out
+
+
+def _leituras(pasta, man: dict, corpus, out: dict) -> dict:
+    """Leitura guiada dos gráficos (cientometria.leituras), calculada dos arquivos salvos da execução."""
+    caps = [f for f in out["relatorios"] if f.startswith("relatorios/figuras_capitulo/") and f.endswith(".png")]
+    nomes = list(out["graficos"]) + caps
+    if not nomes:
+        return {}
+    b = pasta / "bibliometria"
+    biblio = {f.stem: pd.read_csv(f) for f in sorted(b.glob("*.csv")) if f.stat().st_size > 1} if b.exists() else {}
+    cap = pasta / "relatorios" / "figuras_capitulo" / "categorias_tecnologicas.csv"
+    if cap.exists() and cap.stat().st_size > 1:
+        biblio["capitulo_categorias_tecnologicas"] = pd.read_csv(cap)
+    cortes = list((man.get("cortes") or {}).values())
+    return leituras.leituras(nomes, man.get("contagens") or {}, man.get("estratos") or {}, corpus, cortes, biblio)
 
 
 def despachar(acao: str, dados: dict) -> dict:

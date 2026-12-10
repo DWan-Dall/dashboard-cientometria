@@ -52,15 +52,42 @@
              border-radius:10px; padding:8px 10px; min-width:220px; max-height:340px; overflow:auto; box-shadow:var(--sombra); }
   .colmenu label { display:block; padding:3px 0; color:var(--text); white-space:nowrap; }
   .colmenu .btn { margin-top:6px; }
+  .acoes-exec { white-space:nowrap; }
+  .mais { display:inline-block; position:relative; }
+  .mais summary { list-style:none; display:inline-block; }
+  .mais summary::-webkit-details-marker { display:none; }
+  .mais .colmenu { left:auto; right:0; padding:4px; min-width:270px; }
+  .mais .colmenu button { all:unset; box-sizing:border-box; display:block; width:100%; padding:6px 8px; border-radius:6px; cursor:pointer;
+                          color:var(--text); white-space:normal; }
+  .mais .colmenu button:hover, .mais .colmenu button:focus-visible { background:var(--realce); }
+  .mais .colmenu button span { display:block; font-size:12px; color:var(--muted); }
   .aviso { border-left:4px solid var(--warn); background:var(--aviso-bg); padding:10px 12px; border-radius:8px; font-size:13px; margin:10px 0; }
   .erro { border-left:4px solid var(--bad); background:var(--erro-bg); padding:10px 12px; border-radius:8px; font-size:13px; }
   .okb { color:var(--ok); } .badb { color:var(--bad); }
   .tag { display:inline-block; padding:2px 7px; border-radius:99px; background:var(--realce); font-size:11px; margin-right:4px; }
-  .imgs { display:grid; grid-template-columns:repeat(auto-fill,minmax(420px,1fr)); gap:12px; }
-  .imgs img { width:100%; background:white; border-radius:8px; }
-  .fig { margin:0; }
-  .fig figcaption { font-size:13px; color:var(--text2); margin-top:6px; }
-  .fig figcaption a { color:var(--accent); font-size:12px; }
+  .imgs { display:grid; grid-template-columns:repeat(auto-fill,minmax(520px,1fr)); gap:12px; }
+  .gal { margin:0; display:grid; grid-template-columns:240px 1fr; gap:14px; align-items:start;
+         border:1px solid var(--borda); border-radius:10px; padding:10px; background:var(--card-a); }
+  .gal .mini { all:unset; cursor:zoom-in; display:block; width:240px; height:170px; background:#fff; border-radius:8px;
+               border:1px solid var(--borda); box-sizing:border-box; }
+  .gal .mini:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .gal .mini img { width:100%; height:100%; object-fit:contain; display:block; }
+  .gal figcaption { font-size:14px; font-weight:600; margin-bottom:4px; }
+  .gal figcaption a { color:var(--accent); font-size:12px; font-weight:400; }
+  .gal .leitura { font-size:13px; color:var(--text2); }
+  .gal .leitura p { margin:4px 0; }
+  .gal .leitura b { color:var(--text); }
+  .gal .leitura ul { margin:2px 0 6px 18px; padding:0; }
+  .gal .leitura li { margin:2px 0; }
+  .gal details summary { cursor:pointer; color:var(--accent); font-size:13px; }
+  @media (max-width:700px) { .imgs { grid-template-columns:1fr; } .gal { grid-template-columns:1fr; } .gal .mini { width:100%; } }
+  .ampliar { max-width:96vw; max-height:94vh; padding:10px; border:1px solid var(--borda); border-radius:10px; background:var(--card); color:var(--text); }
+  .ampliar img { background:#fff; border-radius:6px; }
+  .ampliar::backdrop { background:rgba(0,0,0,.7); }
+  .ampliar img { max-width:92vw; max-height:82vh; display:block; margin:8px auto 0; }
+  .amp-topo { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  .amp-topo .amp-titulo { flex:1; }
+  .amp-topo a { color:var(--accent); }
   .termos label { display:block; margin:6px 0; }
   .termos textarea { display:block; width:100%; margin-top:3px; }
   .fx { display:inline-block; margin-top:4px; padding:1px 8px; border-radius:99px; font-size:11px; font-weight:700; white-space:nowrap; }
@@ -188,17 +215,23 @@
       <div class="card"><h2>Análises bibliométricas</h2><p>Calculadas sobre o corpus da execução aberta. Tabelas truncadas em 50 linhas
         (arquivos completos em Relatórios).</p>
         <div class="row"><select id="bSel"></select></div><div id="bibOut"></div></div>
-      <div class="card"><h2>Gráficos</h2><div class="imgs" id="imgs"></div></div>
-      <div class="card"><h2>Figuras no formato do capítulo</h2><p class="small">PNG 300 dpi com rodapé "Fonte: Elaborado pelos autores com <?= htmlspecialchars(seg_app_nome(), ENT_QUOTES) ?> &lt;versão&gt;, execução &lt;id&gt;."
-        e tabelas correspondentes (pasta <code>relatorios/figuras_capitulo/</code>, também em resultados.xlsx). Não alteram o método.</p>
-        <div class="imgs" id="imgsCap"></div></div>
+      <div class="card"><h2>Gráficos e leitura guiada</h2>
+        <p class="small">Todos os gráficos saem no padrão de publicação (PNG 300 dpi, rodapé "Fonte: Elaborado pelos autores com
+          <?= htmlspecialchars(seg_app_nome(), ENT_QUOTES) ?> &lt;versão&gt;, execução &lt;id&gt;."). Clique na miniatura para ampliar.
+          Ao lado de cada um: o que ele mostra, números desta execução calculados pelo pacote Python e perguntas para
+          examinar os dados — não são conclusões prontas.</p>
+        <p class="small">As figuras marcadas <span class="tag">formato do capítulo</span> são análises próprias do capítulo
+          (categorias tecnológicas e mapa temático, com tabelas em resultados.xlsx e em <code>relatorios/figuras_capitulo/</code>),
+          não versões reformatadas dos outros gráficos. Nenhuma delas altera o método.</p>
+        <div class="imgs" id="imgs"></div><p class="small" id="semCap"></p></div>
     </section>
 
     <!-- 6. EXECUÇÕES -->
     <section class="secao" id="s-execucoes">
       <div class="card"><h2>Execuções do projeto</h2>
-        <p class="small"><b>Exportar ZIP</b> baixa a execução completa (resultados, diagnósticos, bibliometria, gráficos, relatórios,
-          manifesto com SHA-256 de cada arquivo). <b>Verificar</b> reconfere os SHA-256 e o hash do corpus. <b>Reexecutar</b> cria uma
+        <p class="small"><b>Abrir</b> carrega a execução nas abas 4, 5 e 7. Em <b>mais ▾</b>: <b>Exportar ZIP</b> baixa a execução completa
+          (resultados, diagnósticos, bibliometria, gráficos, relatórios, manifesto com SHA-256 de cada arquivo); <b>Prévia do ZIP</b>
+          lista os arquivos e o tamanho que o ZIP teria, sem gerar nada. <b>Verificar</b> reconfere os SHA-256 e o hash do corpus. <b>Reexecutar</b> cria uma
           execução NOVA (novo ID) com os mesmos arquivos e parâmetros, referenciando a de origem; exige as exportações originais.</p>
         <label class="small"><input type="checkbox" id="exEntradas" checked> incluir no ZIP as exportações bibliográficas originais
           (verifique a licença de cada base antes de compartilhar; sem elas o pacote permite conferir, mas não reexecutar)</label>
@@ -219,6 +252,9 @@
     </section>
   </main>
 </div>
+<dialog id="ampliar" class="ampliar"><div class="amp-topo"><b class="amp-titulo"></b>
+  <a class="amp-abrir" href="#" target="_blank" rel="noopener">abrir em nova aba ↗</a>
+  <button type="button" class="btn sec amp-fechar">Fechar ✕</button></div><img alt=""></dialog>
 <script nonce="<?= htmlspecialchars(seg_nonce(), ENT_QUOTES) ?>">
 const CSRF = document.querySelector('meta[name="csrf-token"]').content;
 const E = {projeto: null, execucao: null, dados: null};
@@ -445,12 +481,14 @@ function mostrarExecucao(j) {
   $('bibOut').innerHTML = b.cobertura ? tabela(b.cobertura) : '<p class="small">sem análises</p>';
   if (b.cobertura) $('bSel').value = 'cobertura';
   const url = p => `arquivo.php?projeto=${encodeURIComponent(E.projeto)}&execucao=${encodeURIComponent(j.pasta)}&caminho=${encodeURIComponent(p)}`;
-  $('imgs').innerHTML = (j.graficos || []).map(g => figura(url('graficos/' + g), g)).join('') || '<p class="small">sem gráficos</p>';
+  const L = j.leituras || {};
   const cap = (j.relatorios || []).filter(f => f.startsWith('relatorios/figuras_capitulo/') && f.endsWith('.png'));
-  $('imgsCap').innerHTML = cap.map(f => figura(url(f), f.split('/').pop())).join('')
-    || '<p class="small">Esta execução não tem figuras do capítulo. Em geral é porque ela foi gerada antes desse recurso existir; '
-     + 'use <b>Reexecutar</b> em “6. Execuções e comparação” para criar uma nova execução (novo ID, mesmos arquivos e parâmetros) '
-     + 'com as figuras. Também não há figura quando faltam dados para ela (ex.: sem palavras-chave).</p>';
+  const todas = (j.graficos || []).map(g => [g, url('graficos/' + g), L[g]]).concat(cap.map(f => [f.split('/').pop(), url(f), L[f]]));
+  $('imgs').innerHTML = todas.map(([n, u, l]) => figura(u, n, l)).join('') || '<p class="small">sem gráficos</p>';
+  $('semCap').innerHTML = (j.graficos || []).length && !cap.length
+    ? 'Esta execução não tem as figuras do capítulo. Em geral é porque ela foi gerada antes desse recurso existir; '
+      + 'use <b>Reexecutar</b> em “6. Execuções e comparação” para criar uma nova execução (novo ID, mesmos arquivos e parâmetros) '
+      + 'com as figuras. Também não há figura quando faltam dados para ela (ex.: sem palavras-chave).' : '';
   $('relOut').innerHTML = relatorios(j.relatorios || [], url, m);
 }
 
@@ -463,17 +501,32 @@ const TITULOS_GRAFICOS = {
   'mapa-tematico': 'Mapa temático', 'cocitacao': 'Co-citação', 'tecnologias-ano': 'Evolução das tecnologias por ano',
   'sobreposicao': 'Obras em comum entre bases (mapa de calor)',
   'sobreposicao-combinacoes': 'Sobreposição entre bases (UpSet: combinações exatas, cada obra conta uma vez)',
-  'categorias_tecnologicas': 'Categorias tecnológicas (formato do capítulo)', 'mapa_tematico': 'Mapa temático (formato do capítulo)',
+  'categorias_tecnologicas': 'Categorias tecnológicas', 'mapa_tematico': 'Mapa temático do capítulo',
 };
 function tituloGrafico(nome) {
   const base = nome.replace(/\.png$/, ''), chave = base.replace(/^\d+-/, '');
   const num = (base.match(/^(\d+)-/) || [])[1];
   return (num ? `${Number(num)}. ` : '') + (TITULOS_GRAFICOS[chave] || chave.replace(/[-_]/g, ' '));
 }
-function figura(u, nome) {
-  const t = tituloGrafico(nome);
-  return `<figure class="fig"><a href="${u}" target="_blank" rel="noopener"><img loading="lazy" src="${u}" alt="${esc(t)}"></a>`
-    + `<figcaption>${esc(t)} · <a href="${u}" target="_blank" rel="noopener">abrir em tamanho grande ↗</a></figcaption></figure>`;
+function figura(u, nome, l) {
+  const t = tituloGrafico(nome), cap = l && l.capitulo;
+  const lista = xs => '<ul>' + xs.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>';
+  const leitura = !l ? '<p class="small">Sem leitura guiada para este gráfico.</p>'
+    : `<p>${esc(l.o_que_mostra)}</p>`
+      + (l.nesta_execucao && l.nesta_execucao.length ? `<p><b>Nesta execução</b></p>${lista(l.nesta_execucao)}` : '')
+      + (l.perguntas && l.perguntas.length ? `<details><summary>Para pensar (${l.perguntas.length} perguntas)</summary>${lista(l.perguntas)}</details>` : '');
+  return `<figure class="gal"><button type="button" class="mini" data-acao="ampliar" data-arg="${esc(u)}" data-titulo="${esc(t)}" title="Ampliar">`
+    + `<img loading="lazy" src="${u}" alt="${esc(t)}"></button>`
+    + `<div><figcaption>${esc(t)}${cap ? ' <span class="tag">formato do capítulo</span>' : ''}<br>`
+    + `<a href="${u}" target="_blank" rel="noopener">abrir em tamanho grande ↗</a></figcaption>`
+    + `<div class="leitura">${leitura}</div></div></figure>`;
+}
+function ampliar(u, t) {
+  const d = $('ampliar'), img = d.querySelector('img');
+  img.src = u; img.alt = t;
+  d.querySelector('.amp-titulo').textContent = t;
+  d.querySelector('.amp-abrir').href = u;
+  d.showModal();
 }
 
 // ---- relatórios: downloads agrupados (os arquivos são gerados pelo pacote Python na execução) ----
@@ -507,12 +560,19 @@ $('btModos').onclick = seguro(async () => {
 });
 
 // ---- execuções ----
+const ACOES_EXECUCAO = [
+  ['exportar', 'Exportar ZIP', 'baixa a execução completa'],
+  ['inventario', 'Prévia do ZIP', 'lista o que o ZIP incluiria, sem gerar nada'],
+  ['verificar', 'Verificar', 'reconfere os SHA-256 e o hash do corpus'],
+  ['reexecutar', 'Reexecutar', 'cria uma execução nova com os mesmos arquivos e parâmetros'],
+];
 function renderExecucoes(ex) {
   $('tbExec').innerHTML = ex.length ? `<table><thead><tr><th>id</th><th>data (UTC)</th><th>rótulo</th><th>modo</th><th>versão</th><th>únicos</th><th>corpus</th><th>A/B/P/D</th><th></th></tr></thead><tbody>${
     ex.slice().reverse().map(e => `<tr><td><code>${esc(e.id)}</code></td><td>${esc(e.data_hora_utc)}</td><td>${esc(e.rotulo)}</td><td>${esc(e.modo)}${e.personalizada ? ' *' : ''}</td><td>${esc(e.versao_metodo)}</td>
       <td>${fmt(e.contagens.unicos)}</td><td>${fmt(e.contagens.corpus)}</td><td>${Object.values(e.estratos).join(' / ')}</td>
-      <td>${['abrirExecucao:abrir', 'inventario:inventário', 'exportar:exportar ZIP', 'verificar:verificar', 'reexecutar:reexecutar']
-        .map(x => x.split(':')).map(([a, t]) => `<button class="btn sec" data-acao="${a}" data-arg="${esc(e.id)}">${t}</button>`).join(' ')}
+      <td class="acoes-exec"><button class="btn sec" data-acao="abrirExecucao" data-arg="${esc(e.id)}">abrir</button>
+        <details class="mais"><summary class="btn sec" title="Mais ações">mais ▾</summary><div class="colmenu">${ACOES_EXECUCAO
+          .map(([a, t, d]) => `<button data-acao="${a}" data-arg="${esc(e.id)}"><b>${t}</b><span>${d}</span></button>`).join('')}</div></details>
         ${e.importada ? `<br><span class="tag">importada de ${esc(e.projeto_origem || '?')}</span>` : ''}${e.origem_execucao ? `<br><span class="tag">reexecução de ${esc(e.origem_execucao)}</span>` : ''}</td></tr>`).join('')}</tbody></table><p class="small">* configuração personalizada</p>`
     : '<p class="small">Nenhuma execução.</p>';
   const ops = ex.map(e => `<option value="${esc(e.id)}">${esc(e.id)} · ${esc(e.modo)} · ${esc(e.data_hora_utc)}</option>`).join('');
@@ -616,11 +676,15 @@ $('btCmp').onclick = seguro(async () => {
 // ações dos botões gerados dinamicamente (sem handlers inline: CSP com nonce)
 const ACOES_BOTAO = {abrirProjeto: x => abrirProjeto(x), desativar: x => desativar(x),
                      abrirExecucao: x => abrirExecucao(x), reproduzir: x => reproduzir(x), reexecutar: x => reexecutar(x),
-                     verificar: x => verificar(x), inventario: x => inventario(x), exportar: x => exportar(x)};
+                     verificar: x => verificar(x), inventario: x => inventario(x), exportar: x => exportar(x),
+                     ampliar: (x, b) => ampliar(x, b.dataset.titulo || '')};
 document.addEventListener('click', ev => {
-  document.querySelectorAll('.colsel[open]').forEach(d => { if (!d.contains(ev.target)) d.open = false; });
+  document.querySelectorAll('.colsel[open], .mais[open]').forEach(d => {
+    if (!d.contains(ev.target) || (d.classList.contains('mais') && ev.target.closest('.colmenu button'))) d.open = false;
+  });
   const b = ev.target.closest('button[data-acao]');
-  if (b && ACOES_BOTAO[b.dataset.acao]) ACOES_BOTAO[b.dataset.acao](b.dataset.arg);
+  if (b && ACOES_BOTAO[b.dataset.acao]) ACOES_BOTAO[b.dataset.acao](b.dataset.arg, b);
+  if (ev.target.id === 'ampliar' || ev.target.classList.contains('amp-fechar')) $('ampliar').close();
   const pg = ev.target.closest('button[data-pag]');
   if (pg) paginar(pg);
   const tc = ev.target.closest('button[data-cols]');

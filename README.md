@@ -241,6 +241,17 @@ Os demais gráficos (`graficos/01…18`) seguem o mesmo padrão de publicação:
 mesma tipografia e paleta e o mesmo rodapé "Fonte" com o ID da execução. Podem ir direto para artigo ou
 dissertação. Execuções anteriores mantêm as imagens como foram geradas; para o novo padrão, use **Reexecutar**.
 
+No painel (aba 5) todos os gráficos, inclusive os do capítulo (marcados "formato do capítulo"), ficam numa galeria
+única com miniaturas do mesmo tamanho (clique para ampliar) e uma **leitura guiada** ao lado: o que o gráfico
+mostra, números desta execução e perguntas para examinar os dados (`cientometria/leituras.py`). Os números são
+calculados pelo pacote Python a partir dos arquivos salvos da execução, então valem também para execuções antigas;
+são descritivos e não fazem julgamento automático nem alteram a triagem.
+
+A **triagem rápida** (1ª versão, sem projeto) usa o mesmo pacote: lista os registros removidos em cada etapa da
+deduplicação com o motivo (`diagnostico.removidos_na_deduplicacao`, que só classifica o que a consolidação já
+decidiu e confere com as contagens) e mostra fluxo, estratos e escore como imagens embutidas
+(`graficos.embutidos`), no lugar dos gráficos que eram feitos em R.
+
 ## Uso como biblioteca
 
 ```python
