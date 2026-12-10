@@ -58,6 +58,19 @@
   .tag { display:inline-block; padding:2px 7px; border-radius:99px; background:var(--realce); font-size:11px; margin-right:4px; }
   .imgs { display:grid; grid-template-columns:repeat(auto-fill,minmax(420px,1fr)); gap:12px; }
   .imgs img { width:100%; background:white; border-radius:8px; }
+  .fig { margin:0; }
+  .fig figcaption { font-size:13px; color:var(--text2); margin-top:6px; }
+  .fig figcaption a { color:var(--accent); font-size:12px; }
+  .termos label { display:block; margin:6px 0; }
+  .termos textarea { display:block; width:100%; margin-top:3px; }
+  .fx { display:inline-block; margin-top:4px; padding:1px 8px; border-radius:99px; font-size:11px; font-weight:700; white-space:nowrap; }
+  .fx-A { background:rgba(34,197,94,.15); color:var(--nA); } .fx-B { background:rgba(56,189,248,.15); color:var(--nB); }
+  .fx-P { background:rgba(245,158,11,.15); color:var(--nP); } .fx-D { background:rgba(239,68,68,.15); color:var(--nD); }
+  .downloads { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:10px; margin-bottom:12px; }
+  .download { display:flex; flex-direction:column; gap:4px; text-align:left; padding:12px; border-radius:10px; border:1px solid var(--borda);
+              background:var(--campo); color:var(--text); text-decoration:none; font:inherit; cursor:pointer; }
+  .download:hover { border-color:var(--accent); }
+  details > summary { cursor:pointer; margin:6px 0; }
   .secao { display:none; } .secao.ativa { display:block; }
   pre { white-space:pre-wrap; font-size:12px; background:var(--campo); padding:10px; border-radius:8px; }
   @media (max-width: 800px) { .app { grid-template-columns:1fr; } nav { position:static; height:auto; } }
@@ -76,7 +89,7 @@
     <button data-s="bibliometria" data-p>5. Análises bibliométricas</button>
     <button data-s="execucoes" data-p>6. Execuções e comparação</button>
     <button data-s="relatorios" data-p>7. Relatórios</button>
-    <a href="triagem_rapida.php">Triagem rápida (sem projeto) →</a>
+    <a href="triagem_rapida.php" title="Primeira versão do sistema: triagem avulsa, sem projeto, histórico ou relatórios">Triagem rápida — 1ª versão (sem projeto) →</a>
   </nav>
   <main>
     <div class="aviso"><b>Aviso metodológico.</b> A triagem é automática (casamento de termos + escore ponderado), sem revisão
@@ -141,6 +154,17 @@
             <label>Periférico ≥ <input id="cP" type="number" value="30" style="width:70px"></label></div>
           <div class="row"><label>Sorteios de sensibilidade <input id="nSens" type="number" value="2000" style="width:90px"></label></div>
           <div class="row"><label><input type="checkbox" id="tPers"> aplicar estes pesos/cortes (senão, os da receita do modo)</label></div>
+          <div class="termos">
+            <div class="row"><b class="small">Termos (separe por vírgula; cada campo vem preenchido com a lista do modo escolhido)</b>
+              <button class="btn sec" id="btReceita" type="button">recarregar listas do modo</button></div>
+            <label>Tema (ex.: inundação + previsão) <textarea id="tmTema" rows="3"></textarea></label>
+            <label>Métodos / abordagem <textarea id="tmMetodo" rows="2"></textarea></label>
+            <label>Dados tipo A (ex.: hidrológicos) <textarea id="tmDadosA" rows="2"></textarea></label>
+            <label>Dados tipo B (ex.: geoespaciais) <textarea id="tmDadosB" rows="2"></textarea></label>
+            <label>Exclusão <textarea id="tmExcl" rows="2"></textarea></label>
+            <div class="row"><label><input type="checkbox" id="tTermos"> aplicar estes termos (senão, os da receita do modo). A
+              execução fica “personalizada” e as listas usadas ficam no manifesto.</label></div>
+          </div>
         </details>
         <div class="row"><label><input type="checkbox" id="tNormKw"> normalizar variantes de palavras-chave (hífen/espaço,
           plural, siglas) na coocorrência e no mapa temático</label>
@@ -227,13 +251,21 @@ function celula(v, i, oculta, col) {
   const longo = typeof t === 'string' && t.length > 60;
   return `<td data-c="${i}"${longo ? ' class="longo"' : ''}${oculta ? ' hidden' : ''}>${typeof v === 'object' && v !== null ? esc(t) : fmt(t)}</td>`;
 }
-function tabela(linhas, colunas) {
+// selo do estrato (faixa) abaixo do título: só exibição do valor já calculado pelo pacote Python
+const CLASSE_FAIXA = {'Núcleo A': 'A', 'Núcleo B': 'B', 'Periférico': 'P', 'Descarte': 'D'};
+function tituloComFaixa(v, l) {
+  const f = l.fascia ?? l.faixa ?? l.estrato;
+  return esc(v) + (f ? `<br><span class="fx fx-${CLASSE_FAIXA[f] || 'D'}">${esc(f)}</span>` : '');
+}
+// `render` (opcional): {coluna: (valor, linha) => HTML JÁ ESCAPADO}
+// `padraoOcultas` (opcional): colunas ocultas enquanto a pessoa não escolher outras (só na tela)
+function tabela(linhas, colunas, render, padraoOcultas) {
   if (!linhas || !linhas.length) return '<p class="small">sem dados</p>';
   colunas = colunas || Object.keys(linhas[0]);
-  const ocultas = new Set(prefLer(chaveColunas(colunas), []));
+  const ocultas = new Set(prefLer(chaveColunas(colunas), padraoOcultas || []));
   const oc = colunas.map(c => ocultas.has(c) && ocultas.size < colunas.length);
   const pp = porPagina(), lim = pp || linhas.length;
-  const corpo = linhas.map((l, i) => `<tr${i >= lim ? ' hidden' : ''}>${colunas.map((c, j) => celula(l[c], j, oc[j], c)).join('')}</tr>`).join('');
+  const corpo = linhas.map((l, i) => `<tr${i >= lim ? ' hidden' : ''}>${colunas.map((c, j) => render && render[c] ? `<td data-c="${j}" class="longo"${oc[j] ? ' hidden' : ''}>${render[c](l[c], l)}</td>` : celula(l[c], j, oc[j], c)).join('')}</tr>`).join('');
   const t = `<div class="tabela"><table><thead><tr>${colunas.map((c, j) => `<th data-c="${j}"${oc[j] ? ' hidden' : ''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${corpo}</tbody></table></div>`;
   const comPagina = linhas.length > OPCOES_PAGINA[0], comColunas = colunas.length > 4;
   if (!comPagina && !comColunas) return t;
@@ -349,12 +381,28 @@ $('btDiag').onclick = seguro(async () => {
 });
 
 // ---- triagem ----
+// Preenche pesos, cortes e listas de termos com a receita do modo (lida do pacote Python; nada é calculado aqui).
+async function carregarReceita() {
+  const r = (await api('receita', {modo: $('tModo').value})).params, t = r.terms;
+  $('wC').value = r.weights.c; $('wR').value = r.weights.r; $('wT').value = r.weights.t; $('wA').value = r.weights.a;
+  $('cA').value = r.thresholds.nucleo_a; $('cB').value = r.thresholds.nucleo_b; $('cP').value = r.thresholds.periferico;
+  $('tmTema').value = t.topic1.concat(t.topic2).join(', '); $('tmMetodo').value = t.method.join(', ');
+  $('tmDadosA').value = t.input_a.join(', '); $('tmDadosB').value = t.input_b.join(', '); $('tmExcl').value = t.exclude.join(', ');
+}
+$('btReceita').onclick = seguro(carregarReceita);
+$('tModo').addEventListener('change', seguro(carregarReceita));
 $('btExec').onclick = seguro(async () => {
   const params = {modo: $('tModo').value, n_sensibilidade: Number($('nSens').value || 0),
                   normalizar_palavras_chave: $('tNormKw').checked};
   if ($('tPers').checked) {
     params.weights = {c: +$('wC').value, r: +$('wR').value, t: +$('wT').value, a: +$('wA').value};
     params.thresholds = {nucleo_a: +$('cA').value, nucleo_b: +$('cB').value, periferico: +$('cP').value};
+  }
+  if ($('tTermos').checked) {
+    const lista = id => $(id).value.split(',').map(x => x.trim()).filter(Boolean);
+    params.terms = {topic1: lista('tmTema'), method: lista('tmMetodo'), input_a: lista('tmDadosA'),
+                    input_b: lista('tmDadosB'), exclude: lista('tmExcl')};
+    if (!params.terms.topic1.length) throw new Error('Informe ao menos um termo de tema (ou desmarque "aplicar estes termos").');
   }
   $('btExec').disabled = true; $('tStatus').textContent = 'executando (pode levar minutos)…';
   try {
@@ -377,7 +425,8 @@ function mostrarExecucao(j) {
   if (Object.keys(m.alteracoes_em_relacao_a_receita || {}).length)
     h += '<h3>Alterações em relação à receita</h3>' + tabela(Object.entries(m.alteracoes_em_relacao_a_receita).map(([k, v]) => ({parametro: k, receita: v.receita, usado: v.usado})));
   h += '<h3>Fontes (ordem de processamento)</h3>' + tabela(m.fontes.map(f => ({arquivo: f.arquivo, base: f.rotulo, registros: f.registros, sha256: f.sha256.slice(0, 16) + '…', avisos: f.avisos.join('; ')})));
-  h += '<h3>Corpus ordenado pelo escore</h3>' + tabela(j.corpus || []) + '</div>';
+  h += '<h3>Corpus ordenado pelo escore</h3>' + '<p class="small">Colunas ocultas aqui continuam em todas as exportações (planilha, CSV, PDF, ZIP).</p>'
+    + tabela(j.corpus || [], null, {title: tituloComFaixa}, ['fascia']) + '</div>';
   $('triagemOut').innerHTML = h;
   // robustez
   const d = j.diagnosticos || {};
@@ -396,11 +445,57 @@ function mostrarExecucao(j) {
   $('bibOut').innerHTML = b.cobertura ? tabela(b.cobertura) : '<p class="small">sem análises</p>';
   if (b.cobertura) $('bSel').value = 'cobertura';
   const url = p => `arquivo.php?projeto=${encodeURIComponent(E.projeto)}&execucao=${encodeURIComponent(j.pasta)}&caminho=${encodeURIComponent(p)}`;
-  $('imgs').innerHTML = (j.graficos || []).map(g => `<a href="${url('graficos/' + g)}" target="_blank"><img loading="lazy" src="${url('graficos/' + g)}" alt="${esc(g)}"></a>`).join('') || '<p class="small">sem gráficos</p>';
+  $('imgs').innerHTML = (j.graficos || []).map(g => figura(url('graficos/' + g), g)).join('') || '<p class="small">sem gráficos</p>';
   const cap = (j.relatorios || []).filter(f => f.startsWith('relatorios/figuras_capitulo/') && f.endsWith('.png'));
-  $('imgsCap').innerHTML = cap.map(f => `<a href="${url(f)}" target="_blank"><img loading="lazy" src="${url(f)}" alt="${esc(f)}"></a>`).join('') || '<p class="small">sem figuras</p>';
-  $('relOut').innerHTML = (j.relatorios || []).length ? '<ul>' + j.relatorios.map(f => `<li><a href="${url(f)}">${esc(f)}</a></li>`).join('') + '</ul>'
-    + '<h3>Manifesto de reprodução</h3><pre>' + esc(JSON.stringify(m, null, 1)) + '</pre>' : '<p class="small">sem relatórios</p>';
+  $('imgsCap').innerHTML = cap.map(f => figura(url(f), f.split('/').pop())).join('')
+    || '<p class="small">Esta execução não tem figuras do capítulo. Em geral é porque ela foi gerada antes desse recurso existir; '
+     + 'use <b>Reexecutar</b> em “6. Execuções e comparação” para criar uma nova execução (novo ID, mesmos arquivos e parâmetros) '
+     + 'com as figuras. Também não há figura quando faltam dados para ela (ex.: sem palavras-chave).</p>';
+  $('relOut').innerHTML = relatorios(j.relatorios || [], url, m);
+}
+
+// ---- gráficos: título legível + link para abrir em tamanho grande ----
+const TITULOS_GRAFICOS = {
+  'fluxo': 'Fluxo da triagem', 'estratos': 'Estratos do corpus', 'escore': 'Distribuição do escore',
+  'producao-anual': 'Produção científica por ano', 'periodicos': 'Periódicos', 'paises': 'Países', 'autores': 'Autores',
+  'instituicoes': 'Instituições', 'areas': 'Áreas', 'palavras-chave': 'Palavras-chave', 'tecnologias': 'Tecnologias',
+  'rede-coautoria': 'Rede de coautoria', 'rede-palavras': 'Rede de coocorrência de palavras-chave',
+  'mapa-tematico': 'Mapa temático', 'cocitacao': 'Co-citação', 'tecnologias-ano': 'Evolução das tecnologias por ano',
+  'sobreposicao': 'Obras em comum entre bases (mapa de calor)',
+  'sobreposicao-combinacoes': 'Sobreposição entre bases (UpSet: combinações exatas, cada obra conta uma vez)',
+  'categorias_tecnologicas': 'Categorias tecnológicas (formato do capítulo)', 'mapa_tematico': 'Mapa temático (formato do capítulo)',
+};
+function tituloGrafico(nome) {
+  const base = nome.replace(/\.png$/, ''), chave = base.replace(/^\d+-/, '');
+  const num = (base.match(/^(\d+)-/) || [])[1];
+  return (num ? `${Number(num)}. ` : '') + (TITULOS_GRAFICOS[chave] || chave.replace(/[-_]/g, ' '));
+}
+function figura(u, nome) {
+  const t = tituloGrafico(nome);
+  return `<figure class="fig"><a href="${u}" target="_blank" rel="noopener"><img loading="lazy" src="${u}" alt="${esc(t)}"></a>`
+    + `<figcaption>${esc(t)} · <a href="${u}" target="_blank" rel="noopener">abrir em tamanho grande ↗</a></figcaption></figure>`;
+}
+
+// ---- relatórios: downloads agrupados (os arquivos são gerados pelo pacote Python na execução) ----
+const PRINCIPAIS = [
+  ['relatorios/resultados.xlsx', 'Planilha completa (XLSX)', 'procedência (ferramenta, versão, modo, hashes, fontes com SHA-256), corpus com todas as colunas, Núcleo A, contagens, estratos e todas as análises bibliométricas, uma aba cada'],
+  ['relatorios/relatorio.pdf', 'Relatório em PDF', 'relatório metodológico com os gráficos'],
+  ['relatorios/relatorio_metodologico.md', 'Relatório metodológico (Markdown)', 'texto editável do relatório'],
+  ['relatorios/parametros.json', 'Parâmetros (JSON)', 'configuração completa usada na execução'],
+];
+function relatorios(arqs, url, m) {
+  if (!arqs.length) return '<p class="small">sem relatórios</p>';
+  const tem = new Set(arqs);
+  let h = '<div class="downloads">' + PRINCIPAIS.filter(([f]) => tem.has(f)).map(([f, t, d]) =>
+    `<a class="download" href="${url(f)}"><b>${esc(t)}</b><span class="small">${esc(d)}</span></a>`).join('')
+    + `<button class="download" data-acao="exportar" data-arg="${esc(m.id)}"><b>Pacote ZIP completo</b><span class="small">tudo acima + gráficos, CSVs, manifesto com SHA-256 de cada arquivo (permite verificar e reexecutar)</span></button></div>`;
+  const grupo = (titulo, lista) => lista.length ? `<details><summary>${esc(titulo)} (${lista.length})</summary><ul>`
+    + lista.map(f => `<li><a href="${url(f)}">${esc(f.split('/').pop())}</a></li>`).join('') + '</ul></details>' : '';
+  h += grupo('Tabelas CSV, uma por análise', arqs.filter(f => f.startsWith('relatorios/csv/')));
+  h += grupo('Figuras do capítulo e tabelas', arqs.filter(f => f.startsWith('relatorios/figuras_capitulo/')));
+  h += grupo('Outros arquivos', arqs.filter(f => !tem.has(f) || (!PRINCIPAIS.some(([x]) => x === f)
+    && !f.startsWith('relatorios/csv/') && !f.startsWith('relatorios/figuras_capitulo/'))));
+  return h + `<details><summary>Manifesto de reprodução (JSON)</summary><pre>${esc(JSON.stringify(m, null, 1))}</pre></details>`;
 }
 
 // ---- robustez: modos ----
@@ -531,7 +626,7 @@ document.addEventListener('click', ev => {
   const tc = ev.target.closest('button[data-cols]');
   if (tc) { const w = tc.closest('.tabbox'); w.querySelectorAll('[data-col]').forEach(c => { c.checked = true; }); aplicarColunas(w); }
 });
-habilitar(); carregarProjetos();
+habilitar(); carregarProjetos(); seguro(carregarReceita)();
 </script>
 </body>
 </html>

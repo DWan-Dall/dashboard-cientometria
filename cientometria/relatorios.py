@@ -133,6 +133,36 @@ def _pdf(pasta: Path, manifesto: dict, md_texto: str, imagens: list) -> Path:
     return destino
 
 
+def procedencia(manifesto: dict) -> dict:
+    """Tabelas de procedência para acompanhar os dados exportados (planilha/CSV): quem gerou, com qual versão,
+    modo, parâmetros e hashes, e de quais arquivos de entrada. Só leitura do manifesto."""
+    m = manifesto
+    dep = m.get("dependencias") or {}
+    linhas = [
+        ("ferramenta", f"{APP_NOME} {m.get('versao_aplicacao', '')}".strip()),
+        ("execucao_id", m.get("id")), ("rotulo", m.get("rotulo", "")), ("data_hora_utc", m.get("data_hora_utc")),
+        ("modo", m.get("modo")), ("versao_metodo", m.get("versao_metodo")),
+        ("configuracao_personalizada", "sim" if m.get("configuracao_personalizada") else "não"),
+        ("alteracoes_em_relacao_a_receita", json.dumps(m.get("alteracoes_em_relacao_a_receita") or {}, ensure_ascii=False)),
+        ("pesos_C_R_T_A", json.dumps(m.get("pesos"), ensure_ascii=False)),
+        ("cortes", json.dumps(m.get("cortes"), ensure_ascii=False)),
+        ("hash_corpus_sha256", m.get("hash_corpus")),
+        ("impressao_digital_entrada_sha256", m.get("impressao_digital_entrada")),
+        ("opcoes_analise", json.dumps(m.get("opcoes_analise") or {}, ensure_ascii=False)),
+        ("origem_execucao", json.dumps(m.get("origem_execucao") or {}, ensure_ascii=False)),
+        ("plataforma", m.get("plataforma")),
+        ("dependencias", "; ".join(f"{k} {v}" for k, v in dep.items() if v)),
+        ("observacoes", m.get("observacoes", "")),
+        ("aviso", "Triagem automática (termos + escore ponderado), sem revisão manual registro a registro; "
+                  "escores 0–100 relativos ao corpus (min–max). Conferência: manifesto.json e pacote ZIP da execução."),
+    ]
+    fontes = pd.DataFrame([{"ordem": i, "arquivo": f.get("arquivo"), "base": f.get("rotulo"), "tipo": f.get("tipo"),
+                            "registros": f.get("registros"), "sha256": f.get("sha256")}
+                           for i, f in enumerate(m.get("fontes") or [], 1)])
+    return {"procedencia": pd.DataFrame(linhas, columns=["campo", "valor"]).astype({"valor": str}),
+            "procedencia_fontes": fontes}
+
+
 def exportar(res, manifesto: dict, biblio: dict, pasta, imagens: list | None = None,
              diagnosticos: dict | None = None, formatos=("csv", "xlsx", "pdf", "md", "json")) -> list:
     pasta = Path(pasta)
@@ -140,7 +170,7 @@ def exportar(res, manifesto: dict, biblio: dict, pasta, imagens: list | None = N
     feitos = []
     corpus = res.corpus.sort_values("score_final_100", ascending=False) if len(res.corpus) else res.corpus
     exp = corpus[[c for c in COLUNAS_EXPORTACAO if c in corpus]]
-    tabelas = {"corpus": exp, "nucleo_a": exp[exp["fascia"] == "Núcleo A"] if len(exp) else exp,
+    tabelas = {**procedencia(manifesto), "corpus": exp, "nucleo_a": exp[exp["fascia"] == "Núcleo A"] if len(exp) else exp,
                "contagens": pd.DataFrame([res.contagens]),
                "estratos": pd.DataFrame([res.estratos()])}
     tabelas.update({f"bib_{k}": v for k, v in (biblio or {}).items() if isinstance(v, pd.DataFrame)})

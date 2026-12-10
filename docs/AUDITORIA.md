@@ -197,6 +197,10 @@ Observado nos gráficos da execução de 09/12/2026 (modo `original`); nenhum n�
 - **Sobreposição entre bases** (`sobreposicao_bases_*`) é calculada sobre os registros **brutos**, antes da
   deduplicação e da triagem, com chave DOI normalizado → título estrito. Não descreve o corpus. Ex.: IEEE
   aparece com 609 obras e interseções de 208 (Lens EN), 294 (Scopus com filtro) e 304 (Scopus sem filtro).
+  Desde dez/2026 há também `sobreposicao_bases_combinacoes` (combinações **exatas** de bases, cada obra em uma
+  só combinação, com % sobre as obras distintas), `sobreposicao_bases_por_base` (total, exclusivas e
+  compartilhadas por base) e o gráfico UpSet `18-sobreposicao-combinacoes.png`. Pizza não é usada: como uma
+  obra pode estar em várias bases, as fatias por base somariam mais de 100%.
 - **Áreas**: os rótulos vêm de `Fields of Study` da Lens, atribuídos automaticamente ("Flood myth" em 1.016
   obras, "Archaeology", "Psychology"); não devem ser lidos como classificação temática.
 - **Co-citação/acoplamento**: a exportação real da Lens tem a coluna `References`, mas com IDs da Lens, então

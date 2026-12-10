@@ -63,7 +63,30 @@ def sobreposicao(bruto: pd.DataFrame) -> dict:
     pres = pd.crosstab(b["_id"], b["source_db"]).clip(upper=1)
     matriz = pres.T.dot(pres).rename_axis("base").reset_index()
     dist = pres.sum(axis=1).value_counts().sort_index().rename_axis("n_bases").reset_index(name="n_obras")
-    return {"matriz": matriz, "por_numero_de_bases": dist}
+    return {"matriz": matriz, "por_numero_de_bases": dist, **_combinacoes(pres)}
+
+
+def _combinacoes(pres: pd.DataFrame) -> dict:
+    """Combinações EXATAS de bases (cada obra entra em uma só combinação; base do gráfico UpSet) e, por base,
+    o total de obras, as exclusivas e as compartilhadas. Percentuais sobre o total de obras distintas."""
+    total = len(pres)
+    if not total:
+        return {}
+    bases = list(pres.columns)
+    chave = pres.apply(lambda r: " + ".join(b for b in bases if r[b]), axis=1)
+    comb = chave.value_counts().rename_axis("combinacao").reset_index(name="n_obras")
+    comb["n_bases"] = comb["combinacao"].str.count(r" \+ ") + 1
+    comb["pct_obras"] = (100 * comb["n_obras"] / total).round(2)
+    comb = comb.sort_values(["n_obras", "combinacao"], ascending=[False, True], ignore_index=True)
+    so_uma = pres.sum(axis=1) == 1
+    por_base = pd.DataFrame({"base": bases,
+                             "n_obras": [int(pres[b].sum()) for b in bases],
+                             "exclusivas": [int((pres[b].astype(bool) & so_uma).sum()) for b in bases]})
+    por_base["compartilhadas"] = por_base["n_obras"] - por_base["exclusivas"]
+    por_base["pct_do_total"] = (100 * por_base["n_obras"] / total).round(2)
+    por_base["pct_exclusivas_da_base"] = (100 * por_base["exclusivas"] / por_base["n_obras"]).round(2)
+    por_base = por_base.sort_values(["n_obras", "base"], ascending=[False, True], ignore_index=True)
+    return {"combinacoes": comb[["combinacao", "n_bases", "n_obras", "pct_obras"]], "por_base": por_base}
 
 
 def correspondencias_duvidosas(df: pd.DataFrame, limiar: float = 92.0, max_pares: int = 5000) -> pd.DataFrame:

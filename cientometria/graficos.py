@@ -18,10 +18,11 @@ def _plt():
     return plt
 
 
-def _salvar(fig, caminho, dpi=DPI):
+def _salvar(fig, caminho, dpi=DPI, ajustar=True):
     caminho = Path(caminho)
     caminho.parent.mkdir(parents=True, exist_ok=True)
-    fig.tight_layout()
+    if ajustar:
+        fig.tight_layout()
     fig.savefig(caminho, dpi=dpi, facecolor="white")
     _plt().close(fig)
     return str(caminho)
@@ -162,6 +163,62 @@ def heatmap_sobreposicao(matriz, caminho):
     return _salvar(fig, caminho)
 
 
+def upset_bases(por_base, combinacoes, caminho, top=15):
+    """Gráfico UpSet: barras = obras em cada combinação EXATA de bases (sem dupla contagem, ao contrário de
+    uma pizza); pontos ligados = quais bases formam a combinação; barras à esquerda = total por base."""
+    plt = _plt()
+    if por_base is None or combinacoes is None or por_base.empty or combinacoes.empty:
+        return None
+    bases = list(por_base["base"])[::-1]          # maior no topo
+    comb = combinacoes.head(top)
+    n, k = len(comb), len(bases)
+    fig = plt.figure(figsize=(max(9, 0.55 * n + 6), 3.4 + 0.38 * k))
+    # colunas: [nomes das bases] [total por base] [matriz de combinações]
+    gs = fig.add_gridspec(2, 3, width_ratios=[1.5, 1, max(3, 0.45 * n)], height_ratios=[2.2, 0.32 * k + 0.4],
+                          wspace=0.03, hspace=0.04, left=0.02, right=0.98, top=0.9, bottom=0.12)
+    ax_bar, ax_mat, ax_tot = fig.add_subplot(gs[0, 2]), fig.add_subplot(gs[1, 2]), fig.add_subplot(gs[1, 1])
+    ax_nom = fig.add_subplot(gs[1, 0])
+    x = range(n)
+    b = ax_bar.bar(x, comb["n_obras"], color=AZUL)
+    for r, pct in zip(b, comb["pct_obras"]):
+        ax_bar.annotate(f"{int(r.get_height())}\n{pct:.1f}%".replace(".", ","), (r.get_x() + r.get_width() / 2, r.get_height()),
+                        ha="center", va="bottom", fontsize=7)
+    ax_bar.set_xticks([])
+    ax_bar.set_xlim(-0.6, n - 0.4)
+    ax_bar.set_ylabel("obras na combinação")
+    ax_bar.set_title("Sobreposição entre bases (combinações exatas; cada obra conta uma vez)")
+    ax_bar.margins(y=0.25)
+    for i, c in enumerate(comb["combinacao"]):
+        membros = c.split(" + ")
+        ys = [bases.index(m) for m in membros if m in bases]
+        ax_mat.scatter([i] * k, range(k), color="#d1d5db", s=40, zorder=1)
+        ax_mat.scatter([i] * len(ys), ys, color="#111827", s=40, zorder=2)
+        if len(ys) > 1:
+            ax_mat.plot([i, i], [min(ys), max(ys)], color="#111827", lw=1.5, zorder=2)
+    ax_mat.set_xlim(-0.6, n - 0.4)
+    ax_mat.set_ylim(-0.6, k - 0.4)
+    ax_mat.set_yticks([])
+    ax_mat.set_xticks([])
+    ax_mat.grid(False)
+    for s_ in ax_mat.spines.values():
+        s_.set_visible(False)
+    tot = por_base.set_index("base").loc[bases]
+    ax_tot.barh(range(k), tot["n_obras"], color="#9ca3af")
+    ax_tot.set_ylim(-0.6, k - 0.4)
+    ax_tot.set_yticks([])
+    ax_tot.invert_xaxis()
+    ax_tot.set_xlabel("total na base", fontsize=8)
+    ax_tot.tick_params(axis="x", labelsize=7)
+    ax_tot.grid(False)
+    ax_tot.spines["left"].set_visible(False)
+    for i, (bb, p) in enumerate(zip(bases, tot["pct_do_total"])):
+        ax_nom.text(1, i, f"{bb[:30]} ({p:.1f}%)".replace(".", ","), ha="right", va="center", fontsize=8)
+    ax_nom.set_ylim(-0.6, k - 0.4)
+    ax_nom.set_xlim(0, 1)
+    ax_nom.axis("off")
+    return _salvar(fig, caminho, ajustar=False)
+
+
 def gerar_todos(res, biblio: dict, pasta) -> list:
     """Gera os gráficos disponíveis. Devolve a lista de arquivos criados."""
     pasta = Path(pasta)
@@ -195,4 +252,6 @@ def gerar_todos(res, biblio: dict, pasta) -> list:
         feitos.append(rede(b["cocitacao_arestas"], "ref_1", "ref_2", pasta / "15-cocitacao.png", "Co-citação"))
     feitos.append(tecnologias_ano(b.get("tecnologias_percentual_por_ano"), pasta / "16-tecnologias-ano.png"))
     feitos.append(heatmap_sobreposicao(b.get("sobreposicao_bases_matriz"), pasta / "17-sobreposicao.png"))
+    feitos.append(upset_bases(b.get("sobreposicao_bases_por_base"), b.get("sobreposicao_bases_combinacoes"),
+                              pasta / "18-sobreposicao-combinacoes.png"))
     return [f for f in feitos if f]

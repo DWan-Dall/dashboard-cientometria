@@ -118,6 +118,10 @@ def test_fluxo_completo_do_dashboard(base, pagina, sinteticos, tmp_path):
     expect(pg.locator("#tStatus")).to_contain_text("concluído", timeout=180000)
     assert (_kpi(pg, "Núcleo A"), _kpi(pg, "Núcleo B"), _kpi(pg, "Periférico"), _kpi(pg, "Descarte")) == ("3", "19", "56", "49")
     assert pg.locator("#triagemOut .tag", has_text="original-2026.01").count() == 1
+    # selo do estrato junto ao título no corpus (valor vindo do Python, só exibido)
+    expect(pg.locator("#triagemOut td .fx-A").first).to_have_text("Núcleo A")
+    # coluna fascia oculta por padrão só na tela (o selo já mostra o estrato)
+    assert pg.locator("#triagemOut th:visible", has_text="fascia").count() == 0
     # robustez: comparar modos
     pg.click("nav >> text=4. Robustez")
     pg.click("#btModos")
@@ -128,6 +132,9 @@ def test_fluxo_completo_do_dashboard(base, pagina, sinteticos, tmp_path):
     opcoes = pg.locator("#bSel option").all_text_contents()
     assert "cobertura" in opcoes and "producao_anual" in opcoes
     _esperar(pg, "() => [...document.querySelectorAll('#imgs img')].filter(i => i.complete && i.naturalWidth > 0).length >= 5")
+    # cada gráfico com título legível e link para abrir em tamanho grande
+    expect(pg.locator("#imgs figcaption").first).to_contain_text("1. Fluxo da triagem")
+    expect(pg.locator("#imgs figcaption", has_text="Sobreposição entre bases (UpSet")).to_have_count(1)
     # segunda execução, comparação e reprodução
     pg.click("nav >> text=3. Triagem")
     pg.select_option("#tModo", "corrigida")
@@ -154,7 +161,9 @@ def test_fluxo_completo_do_dashboard(base, pagina, sinteticos, tmp_path):
     expect(pg.locator("#cmpOut")).to_contain_text("Exportações de origem", timeout=60000)
     # relatórios: links funcionam
     pg.click("nav >> text=7. Relatórios")
-    href = pg.locator("#relOut a", has_text="resultados.xlsx").get_attribute("href")
+    href = pg.locator("#relOut a.download", has_text="Planilha completa").get_attribute("href")
+    assert "resultados.xlsx" in href
+    expect(pg.locator("#relOut button.download[data-acao=exportar]")).to_have_count(1)
     resp = pg.request.get(base + "/" + href)
     assert resp.status == 200 and resp.headers["content-type"].startswith("application/vnd.openxmlformats")
     # exportar ZIP (download pelo navegador) e restaurar noutro projeto pela interface
@@ -292,4 +301,24 @@ def test_tabela_paginacao_colunas_e_rotulos(base, pagina):
     rotulo = pg.locator("#msg .kpi .l")
     expect(rotulo).to_have_text("registros sem doi descartados")
     assert pg.evaluate("() => { const l = document.querySelector('#msg .kpi .l'); return l.scrollWidth <= l.clientWidth; }")
+    assert pg.erros == []
+
+
+def test_termos_do_projeto_vem_da_receita_e_voltar_da_triagem_rapida(base, pagina):
+    """Os campos de termos da triagem de projeto vêm preenchidos com a receita do modo (ação 'receita',
+    lida do pacote Python) e podem ser restaurados; a triagem rápida tem link de volta ao painel."""
+    from cientometria.config import Config
+    pg = pagina
+    pg.goto(base + "/")
+    original = ", ".join(Config.do_modo("original").exclusao)
+    expect(pg.locator("#tmExcl")).to_have_value(original)
+    assert pg.input_value("#tmTema").startswith(Config.do_modo("original").nucleo["flood_prediction"][0])
+    # editar e depois "recarregar listas do modo" volta à receita (seção oculta sem projeto: evento direto)
+    pg.fill("#tmExcl", "editado", force=True)
+    pg.dispatch_event("#btReceita", "click")
+    expect(pg.locator("#tmExcl")).to_have_value(original)
+    assert not pg.is_checked("#tTermos")  # só aplica se a pessoa marcar
+    pg.goto(base + "/triagem_rapida.php")
+    pg.click("a.voltar")
+    expect(pg.locator("nav h1")).to_be_visible()
     assert pg.erros == []

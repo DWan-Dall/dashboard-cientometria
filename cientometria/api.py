@@ -26,7 +26,7 @@ from pathlib import Path
 import pandas as pd
 
 from .config import Config
-from .parametros import config_de_parametros
+from .parametros import config_de_parametros, parametros_usados
 from .projetos import Projeto
 from .versao import APP_NOME
 
@@ -74,6 +74,9 @@ def despachar(acao: str, dados: dict) -> dict:
     if acao == "criar_projeto":
         p = Projeto.criar(dados["nome"], dados.get("descricao", ""), dados.get("fontes_bibliograficas"), raiz=raiz)
         return {"projeto": p.info}
+    if acao == "receita":
+        # somente leitura: pesos, cortes e listas de termos da receita do modo (para preencher a interface)
+        return {"params": parametros_usados(Config.do_modo(str(dados.get("modo", "original"))))}
     p = Projeto.abrir(dados["projeto"], raiz)
     if acao == "projeto":
         return {"projeto": p.info, "arquivos": p.arquivos(incluir_removidos=True),
