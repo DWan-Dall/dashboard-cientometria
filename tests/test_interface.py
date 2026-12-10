@@ -243,16 +243,18 @@ def test_tema_segue_o_sistema_e_alterna_manualmente(base, navegador, caminho):
         ctx.close()
 
 
-def test_tabela_longa_pagina_e_rotulos_quebram(base, pagina):
-    """Só exibição: tabela com mais de 25 linhas é paginada no navegador (todas as linhas continuam no
-    HTML); rótulos de indicadores com "_" aparecem com espaços e quebram dentro do quadro."""
+def test_tabela_paginacao_colunas_e_rotulos(base, pagina):
+    """Só exibição: tabela longa paginada no navegador (todas as linhas continuam no HTML), com escolha de
+    linhas por página e de colunas, ambas lembradas no navegador; sem rolagem vertical própria (só a da
+    página); rótulos de indicadores com "_" aparecem com espaços e quebram dentro do quadro."""
     pg = pagina
     pg.goto(base + "/")
-    pg.evaluate("""() => { document.getElementById('msg').innerHTML =
-        tabela(Array.from({length: 60}, (_, i) => ({id: i + 1, titulo: 'Título longo '.repeat(8)})))
-        + kpis({registros_sem_doi_descartados: 539}); }""")
-    linhas = pg.locator("#msg tbody tr")
-    assert linhas.count() == 60
+    desenhar = """() => { document.getElementById('msg').innerHTML =
+        tabela(Array.from({length: 60}, (_, i) => ({id: i + 1, titulo: 'Título longo '.repeat(8), doi: '10.1/x' + i,
+                                                     ano: 2020, citacoes: i})))
+        + kpis({registros_sem_doi_descartados: 539}); }"""
+    pg.evaluate(desenhar)
+    assert pg.locator("#msg tbody tr").count() == 60
     expect(pg.locator("#msg tbody tr:visible")).to_have_count(25)
     expect(pg.locator("#msg .pinfo")).to_have_text("1–25 de 60")
     expect(pg.locator("#msg [data-pag='-1']")).to_be_disabled()
@@ -261,7 +263,32 @@ def test_tabela_longa_pagina_e_rotulos_quebram(base, pagina):
     expect(pg.locator("#msg .pinfo")).to_have_text("51–60 de 60")
     expect(pg.locator("#msg tbody tr:visible")).to_have_count(10)
     expect(pg.locator("#msg [data-pag='1']")).to_be_disabled()
+    # linhas por página: "todas" esconde a navegação e não cria rolagem vertical dentro da tabela
+    pg.select_option("#msg [data-porpag]", "0")
+    expect(pg.locator("#msg tbody tr:visible")).to_have_count(60)
+    expect(pg.locator("#msg .pager")).to_be_hidden()
+    assert pg.evaluate("() => { const t = document.querySelector('#msg .tabela'); return t.scrollHeight <= t.clientHeight + 1; }")
+    pg.select_option("#msg [data-porpag]", "50")
+    expect(pg.locator("#msg .pinfo")).to_have_text("1–50 de 60")
+    # colunas: ocultar "doi" e "titulo"
+    pg.click("#msg .colsel summary")
+    pg.uncheck("#msg [data-col='2']")
+    pg.uncheck("#msg [data-col='1']")
+    expect(pg.locator("#msg .colsel summary")).to_have_text("Colunas (3/5)")
+    expect(pg.locator("#msg thead th:visible")).to_have_count(3)
+    assert pg.locator("#msg tbody tr:first-child td:visible").count() == 3
+    # as escolhas valem ao redesenhar (localStorage)
+    pg.reload()
+    pg.evaluate(desenhar)
+    expect(pg.locator("#msg .pinfo")).to_have_text("1–50 de 60")
+    expect(pg.locator("#msg thead th:visible")).to_have_count(3)
+    pg.click("#msg .colsel summary")
+    pg.click("#msg [data-cols='todas']")
+    expect(pg.locator("#msg thead th:visible")).to_have_count(5)
     assert pg.locator("#msg td.longo").count() == 60
+    expect(pg.locator("#msg tbody tr:first-child td[data-c='3']")).to_have_text("2020")  # ano sem separador
+    pg.click("h2")  # clicar fora fecha o menu de colunas
+    expect(pg.locator("#msg .colmenu")).to_be_hidden()
     rotulo = pg.locator("#msg .kpi .l")
     expect(rotulo).to_have_text("registros sem doi descartados")
     assert pg.evaluate("() => { const l = document.querySelector('#msg .kpi .l'); return l.scrollWidth <= l.clientWidth; }")
