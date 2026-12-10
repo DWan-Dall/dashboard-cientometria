@@ -81,7 +81,7 @@
     <button data-s="bibliometria" data-p>5. Análises bibliométricas</button>
     <button data-s="execucoes" data-p>6. Execuções e comparação</button>
     <button data-s="relatorios" data-p>7. Relatórios</button>
-    <a href="triagem_rapida.php">Triagem rápida (sem projeto) →</a>
+    <a href="triagem_rapida.php" title="Primeira versão do sistema: triagem avulsa, sem projeto, histórico ou relatórios">Triagem rápida — 1ª versão (sem projeto) →</a>
   </nav>
   <main>
     <div class="aviso"><b>Aviso metodológico.</b> A triagem é automática (casamento de termos + escore ponderado), sem revisão
@@ -437,7 +437,10 @@ function mostrarExecucao(j) {
   const url = p => `arquivo.php?projeto=${encodeURIComponent(E.projeto)}&execucao=${encodeURIComponent(j.pasta)}&caminho=${encodeURIComponent(p)}`;
   $('imgs').innerHTML = (j.graficos || []).map(g => `<a href="${url('graficos/' + g)}" target="_blank"><img loading="lazy" src="${url('graficos/' + g)}" alt="${esc(g)}"></a>`).join('') || '<p class="small">sem gráficos</p>';
   const cap = (j.relatorios || []).filter(f => f.startsWith('relatorios/figuras_capitulo/') && f.endsWith('.png'));
-  $('imgsCap').innerHTML = cap.map(f => `<a href="${url(f)}" target="_blank"><img loading="lazy" src="${url(f)}" alt="${esc(f)}"></a>`).join('') || '<p class="small">sem figuras</p>';
+  $('imgsCap').innerHTML = cap.map(f => `<a href="${url(f)}" target="_blank"><img loading="lazy" src="${url(f)}" alt="${esc(f)}"></a>`).join('')
+    || '<p class="small">Esta execução não tem figuras do capítulo. Em geral é porque ela foi gerada antes desse recurso existir; '
+     + 'use <b>Reexecutar</b> em “6. Execuções e comparação” para criar uma nova execução (novo ID, mesmos arquivos e parâmetros) '
+     + 'com as figuras. Também não há figura quando faltam dados para ela (ex.: sem palavras-chave).</p>';
   $('relOut').innerHTML = (j.relatorios || []).length ? '<ul>' + j.relatorios.map(f => `<li><a href="${url(f)}">${esc(f)}</a></li>`).join('') + '</ul>'
     + '<h3>Manifesto de reprodução</h3><pre>' + esc(JSON.stringify(m, null, 1)) + '</pre>' : '<p class="small">sem relatórios</p>';
 }

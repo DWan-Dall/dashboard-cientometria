@@ -174,6 +174,7 @@
       <div style="float:right"><?= seg_tema_botao() ?></div>
       <a class="voltar" href="./">← Voltar ao painel de projetos</a>
       <h1>Dashboard Bibliométrico e Cienciométrico</h1>
+      <p class="small"><b>Primeira versão do sistema</b>, mantida para consultas avulsas. Para projetos com histórico, execuções reprodutíveis, comparação de modos e relatórios, use o <a href="./">painel de projetos</a>.</p>
       <p>Importe planilhas de Scopus, Lens e outras bases (<strong>.csv/.xlsx/.bib</strong>). O sistema normaliza campos, deduplica por DOI + título e aplica filtro temático + escore de relevância automaticamente.</p>
       <div id="dropzone" class="dropzone">
         <input id="fileInput" type="file" multiple accept=".csv,.xlsx,.bib,.tsv,.txt" />
