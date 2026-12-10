@@ -129,6 +129,13 @@ def test_fluxo_completo_do_dashboard(base, pagina, sinteticos, tmp_path):
     expect(pg.locator("#triagemOut td .fx-A").first).to_have_text("Núcleo A")
     # coluna fascia oculta por padrão só na tela (o selo já mostra o estrato)
     assert pg.locator("#triagemOut th:visible", has_text="fascia").count() == 0
+    # corpus inteiro (todos os estratos) com filtro por estrato
+    assert pg.locator("#filtroEstrato button[data-estrato='Descarte']").text_content() != "Descarte (0)"
+    pg.click("#filtroEstrato button[data-estrato='Descarte']")
+    expect(pg.locator("#filtroEstrato button[aria-pressed=true]")).to_contain_text("Descarte")
+    assert pg.locator("#corpusTab td .fx").count() > 0
+    assert set(pg.locator("#corpusTab td .fx").all_text_contents()) == {"Descarte"}
+    pg.click("#filtroEstrato button[data-estrato='']")
     # robustez: comparar modos
     pg.click("nav >> text=4. Robustez")
     pg.click("#btModos")
