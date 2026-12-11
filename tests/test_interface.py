@@ -376,4 +376,15 @@ def test_tabela_larga_nao_alarga_a_pagina_em_janela_estreita(base, navegador):
     assert pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth")
     assert pg.evaluate("() => document.getElementById('tmTema').getBoundingClientRect().right <= innerWidth")
     assert pg.evaluate("() => { const t = document.querySelector('#triagemOut .tabela'); return t.scrollWidth > t.clientWidth; }")
+    # lista de execuções (sem quadro com rolagem, para o menu "mais" não ser cortado): cabe no cartão
+    pg.set_viewport_size({"width": 1000, "height": 900})
+    pg.evaluate("""() => {
+        document.querySelectorAll('.secao').forEach(s => s.classList.remove('ativa'));
+        document.getElementById('s-execucoes').classList.add('ativa');
+        renderExecucoes([0, 1, 2].map(i => ({id: 'b933f78028e' + i, data_hora_utc: '2026-12-11T17:08:42+00:00',
+            rotulo: 'reexecução de 208d5d8cc8c7', modo: 'original', personalizada: i === 1, versao_metodo: 'original-2026.01',
+            contagens: {unicos: 11547, corpus: 2068}, estratos: {a: 13, b: 494, p: 1508, d: 53}, origem_execucao: '208d5d8cc8c7'}))); }""")
+    assert pg.evaluate("""() => { const t = document.querySelector('#tbExec table').getBoundingClientRect();
+        const c = document.getElementById('tbExec').getBoundingClientRect(); return t.right <= c.right + 1; }""")
+    expect(pg.locator("#tbExec tbody tr:first-child td").nth(1)).to_have_text("2026-12-11 17:08")
     ctx.close()

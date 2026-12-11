@@ -52,7 +52,8 @@
              border-radius:10px; padding:8px 10px; min-width:220px; max-height:340px; overflow:auto; box-shadow:var(--sombra); }
   .colmenu label { display:block; padding:3px 0; color:var(--text); white-space:nowrap; }
   .colmenu .btn { margin-top:6px; }
-  .acoes-exec { white-space:nowrap; }
+  .acoes-exec { min-width:7.5em; }
+  .versao-exec { white-space:nowrap; }
   #filtroEstrato { gap:6px; margin:6px 0 10px; }
   #filtroEstrato .btn.ativo { background:var(--accent); color:var(--btn-texto); border-color:var(--accent); }
   .mais { display:inline-block; position:relative; }
@@ -582,14 +583,15 @@ const ACOES_EXECUCAO = [
   ['verificar', 'Verificar', 'reconfere os SHA-256 e o hash do corpus'],
   ['reexecutar', 'Reexecutar', 'cria uma execução nova com os mesmos arquivos e parâmetros'],
 ];
+// Só exibição: "2026-12-11T17:08:42+00:00" -> "2026-12-11 17:08" (a coluna já diz UTC; o manifesto guarda o valor completo).
+const dataCurta = d => String(d || '').replace('T', ' ').replace(/:\d\d(\.\d+)?([+-]\d\d:\d\d|Z)?$/, '');
 function renderExecucoes(ex) {
-  $('tbExec').innerHTML = ex.length ? `<table><thead><tr><th>id</th><th>data (UTC)</th><th>rótulo</th><th>modo</th><th>versão</th><th>únicos</th><th>corpus</th><th>A/B/P/D</th><th></th></tr></thead><tbody>${
-    ex.slice().reverse().map(e => `<tr><td><code>${esc(e.id)}</code></td><td>${esc(e.data_hora_utc)}</td><td>${esc(e.rotulo)}</td><td>${esc(e.modo)}${e.personalizada ? ' *' : ''}</td><td>${esc(e.versao_metodo)}</td>
+  $('tbExec').innerHTML = ex.length ? `<table><thead><tr><th>id</th><th>data (UTC)</th><th>rótulo</th><th>modo / versão</th><th>únicos</th><th>corpus</th><th>A/B/P/D</th><th></th></tr></thead><tbody>${
+    ex.slice().reverse().map(e => `<tr><td><code>${esc(e.id)}</code></td><td>${esc(dataCurta(e.data_hora_utc))}</td><td>${esc(e.rotulo)}${e.importada ? `<br><span class="tag">importada de ${esc(e.projeto_origem || '?')}</span>` : ''}${e.origem_execucao ? `<br><span class="tag">reexecução de ${esc(e.origem_execucao)}</span>` : ''}</td><td>${esc(e.modo)}${e.personalizada ? ' *' : ''}<br><span class="small versao-exec">${esc(e.versao_metodo)}</span></td>
       <td>${fmt(e.contagens.unicos)}</td><td>${fmt(e.contagens.corpus)}</td><td>${Object.values(e.estratos).join(' / ')}</td>
       <td class="acoes-exec"><button class="btn sec" data-acao="abrirExecucao" data-arg="${esc(e.id)}">abrir</button>
         <details class="mais"><summary class="btn sec" title="Mais ações">mais ▾</summary><div class="colmenu">${ACOES_EXECUCAO
-          .map(([a, t, d]) => `<button data-acao="${a}" data-arg="${esc(e.id)}"><b>${t}</b><span>${d}</span></button>`).join('')}</div></details>
-        ${e.importada ? `<br><span class="tag">importada de ${esc(e.projeto_origem || '?')}</span>` : ''}${e.origem_execucao ? `<br><span class="tag">reexecução de ${esc(e.origem_execucao)}</span>` : ''}</td></tr>`).join('')}</tbody></table><p class="small">* configuração personalizada</p>`
+          .map(([a, t, d]) => `<button data-acao="${a}" data-arg="${esc(e.id)}"><b>${t}</b><span>${d}</span></button>`).join('')}</div></details></td></tr>`).join('')}</tbody></table><p class="small">* configuração personalizada</p>`
     : '<p class="small">Nenhuma execução.</p>';
   const ops = ex.map(e => `<option value="${esc(e.id)}">${esc(e.id)} · ${esc(e.modo)} · ${esc(e.data_hora_utc)}</option>`).join('');
   $('cmpA').innerHTML = ops; $('cmpB').innerHTML = ops;
