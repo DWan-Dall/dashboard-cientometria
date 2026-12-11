@@ -360,3 +360,8 @@ as exportações reais.
 
 As exportações da Lens, Scopus, IEEE Xplore, SciELO, Web of Science e OpenAlex têm licença das bases e
 **não são redistribuídas** aqui. Cada pessoa usa as próprias exportações.
+
+## Licença
+
+O código está sob a licença MIT (`LICENSE`). A licença cobre o código e a documentação deste repositório;
+as exportações das bases bibliográficas não são cobertas por ela (ver "Dados").
