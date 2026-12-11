@@ -20,7 +20,7 @@
   nav button.ativo { background:var(--realce); color:var(--accent); }
   nav button:disabled { color:var(--desab); cursor:not-allowed; }
   nav a { display:block; color:var(--muted); font-size:12px; margin:18px 10px 0; }
-  main { padding:20px 24px 80px; max-width:1300px; }
+  main { padding:20px 24px 80px; max-width:1300px; min-width:0; }
   .card { background:var(--card-a); border:1px solid var(--borda2); border-radius:14px; padding:16px; margin-bottom:16px; }
   h2 { margin:0 0 12px; font-size:20px; } h3 { margin:14px 0 8px; font-size:15px; }
   p, .small { color:var(--muted); font-size:13px; }
@@ -52,7 +52,9 @@
              border-radius:10px; padding:8px 10px; min-width:220px; max-height:340px; overflow:auto; box-shadow:var(--sombra); }
   .colmenu label { display:block; padding:3px 0; color:var(--text); white-space:nowrap; }
   .colmenu .btn { margin-top:6px; }
-  .acoes-exec { white-space:nowrap; }
+  #tbExec th { white-space:normal; }
+  #tbExec .nw { white-space:nowrap; }
+  #tbExec td .small, #tbExec td .tag { overflow-wrap:anywhere; }
   #filtroEstrato { gap:6px; margin:6px 0 10px; }
   #filtroEstrato .btn.ativo { background:var(--accent); color:var(--btn-texto); border-color:var(--accent); }
   .mais { display:inline-block; position:relative; }
@@ -582,14 +584,15 @@ const ACOES_EXECUCAO = [
   ['verificar', 'Verificar', 'reconfere os SHA-256 e o hash do corpus'],
   ['reexecutar', 'Reexecutar', 'cria uma execução nova com os mesmos arquivos e parâmetros'],
 ];
+// Só exibição: "2026-12-11T17:08:42+00:00" -> "2026-12-11 17:08" (a coluna já diz UTC; o manifesto guarda o valor completo).
+const dataCurta = d => String(d || '').replace('T', ' ').replace(/:\d\d(\.\d+)?([+-]\d\d:\d\d|Z)?$/, '');
 function renderExecucoes(ex) {
-  $('tbExec').innerHTML = ex.length ? `<table><thead><tr><th>id</th><th>data (UTC)</th><th>rótulo</th><th>modo</th><th>versão</th><th>únicos</th><th>corpus</th><th>A/B/P/D</th><th></th></tr></thead><tbody>${
-    ex.slice().reverse().map(e => `<tr><td><code>${esc(e.id)}</code></td><td>${esc(e.data_hora_utc)}</td><td>${esc(e.rotulo)}</td><td>${esc(e.modo)}${e.personalizada ? ' *' : ''}</td><td>${esc(e.versao_metodo)}</td>
+  $('tbExec').innerHTML = ex.length ? `<table><thead><tr><th>id</th><th>data (UTC)</th><th>rótulo</th><th>modo / versão</th><th>únicos</th><th>corpus</th><th>A/B/P/D</th><th></th></tr></thead><tbody>${
+    ex.slice().reverse().map(e => `<tr><td><code>${esc(e.id)}</code></td><td>${dataCurta(e.data_hora_utc).split(' ').map(x => `<span class="nw">${esc(x)}</span>`).join(' ')}</td><td>${esc(e.rotulo)}${e.importada ? `<br><span class="tag">importada de ${esc(e.projeto_origem || '?')}</span>` : ''}${e.origem_execucao ? `<br><span class="tag">reexecução de ${esc(e.origem_execucao)}</span>` : ''}</td><td>${esc(e.modo)}${e.personalizada ? ' *' : ''}<br><span class="small">${esc(e.versao_metodo)}</span></td>
       <td>${fmt(e.contagens.unicos)}</td><td>${fmt(e.contagens.corpus)}</td><td>${Object.values(e.estratos).join(' / ')}</td>
       <td class="acoes-exec"><button class="btn sec" data-acao="abrirExecucao" data-arg="${esc(e.id)}">abrir</button>
         <details class="mais"><summary class="btn sec" title="Mais ações">mais ▾</summary><div class="colmenu">${ACOES_EXECUCAO
-          .map(([a, t, d]) => `<button data-acao="${a}" data-arg="${esc(e.id)}"><b>${t}</b><span>${d}</span></button>`).join('')}</div></details>
-        ${e.importada ? `<br><span class="tag">importada de ${esc(e.projeto_origem || '?')}</span>` : ''}${e.origem_execucao ? `<br><span class="tag">reexecução de ${esc(e.origem_execucao)}</span>` : ''}</td></tr>`).join('')}</tbody></table><p class="small">* configuração personalizada</p>`
+          .map(([a, t, d]) => `<button data-acao="${a}" data-arg="${esc(e.id)}"><b>${t}</b><span>${d}</span></button>`).join('')}</div></details></td></tr>`).join('')}</tbody></table><p class="small">* configuração personalizada</p>`
     : '<p class="small">Nenhuma execução.</p>';
   const ops = ex.map(e => `<option value="${esc(e.id)}">${esc(e.id)} · ${esc(e.modo)} · ${esc(e.data_hora_utc)}</option>`).join('');
   $('cmpA').innerHTML = ops; $('cmpB').innerHTML = ops;

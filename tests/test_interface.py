@@ -359,3 +359,32 @@ def test_termos_do_projeto_vem_da_receita_e_voltar_da_triagem_rapida(base, pagin
     pg.click("a.voltar")
     expect(pg.locator("nav h1")).to_be_visible()
     assert pg.erros == []
+
+
+def test_tabela_larga_nao_alarga_a_pagina_em_janela_estreita(base, navegador):
+    """Só exibição: numa janela estreita, uma tabela com muitas colunas rola dentro do próprio quadro e
+    não alarga a página; as caixas de termos da triagem continuam dentro da tela (quebram linha)."""
+    ctx = navegador.new_context(viewport={"width": 800, "height": 900})
+    pg = ctx.new_page()
+    pg.goto(base + "/")
+    pg.evaluate("""() => {
+        document.querySelectorAll('.secao').forEach(s => s.classList.remove('ativa'));
+        document.getElementById('s-triagem').classList.add('ativa');
+        document.querySelector('#s-triagem details').open = true;
+        document.getElementById('triagemOut').innerHTML = tabela([Object.fromEntries(
+            Array.from({length: 14}, (_, i) => ['coluna_' + i, 'texto_longo_sem_espacos_'.repeat(2) + i]))]); }""")
+    assert pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth")
+    assert pg.evaluate("() => document.getElementById('tmTema').getBoundingClientRect().right <= innerWidth")
+    assert pg.evaluate("() => { const t = document.querySelector('#triagemOut .tabela'); return t.scrollWidth > t.clientWidth; }")
+    # lista de execuções (sem quadro com rolagem, para o menu "mais" não ser cortado): cabe no cartão
+    pg.set_viewport_size({"width": 1000, "height": 900})
+    pg.evaluate("""() => {
+        document.querySelectorAll('.secao').forEach(s => s.classList.remove('ativa'));
+        document.getElementById('s-execucoes').classList.add('ativa');
+        renderExecucoes([0, 1, 2].map(i => ({id: 'b933f78028e' + i, data_hora_utc: '2026-12-11T17:08:42+00:00',
+            rotulo: 'reexecução de 208d5d8cc8c7', modo: 'original', personalizada: i === 1, versao_metodo: 'original-2026.01',
+            contagens: {unicos: 11547, corpus: 2068}, estratos: {a: 13, b: 494, p: 1508, d: 53}, origem_execucao: '208d5d8cc8c7'}))); }""")
+    assert pg.evaluate("""() => { const t = document.querySelector('#tbExec table').getBoundingClientRect();
+        const c = document.getElementById('tbExec').getBoundingClientRect(); return t.right <= c.right + 1; }""")
+    expect(pg.locator("#tbExec tbody tr:first-child td").nth(1)).to_have_text("2026-12-11 17:08")
+    ctx.close()
