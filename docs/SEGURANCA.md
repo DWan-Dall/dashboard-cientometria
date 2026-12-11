@@ -171,3 +171,12 @@ As ameaças foram tratadas antes da publicação. Cada linha tem teste automatiz
 | Z9 | Corridas e quedas (restauração simultânea, interrupção no meio) | pasta temporária invisível + renomeação atômica sob `_trava`; `recuperar()` remove temporários | `test_13_importacoes_concorrentes`, `test_14_…`, `test_14b_…` | `fcntl` em NFS antigo (como P1) |
 | Z10 | Vazamento de dados licenciados pelo pacote | exportar sem entradas (só SHA-256); aviso na interface; `*.zip` no `.gitignore`; `verificar_repositorio.py` falha com `.zip` versionado | `test_09_dados_originais_omitidos` | A opção "incluir entradas" vem marcada (pacote completo); a decisão de compartilhar é de quem exporta |
 | Z11 | CSRF/origem no upload e no download | `seg_exigir_post_protegido()` em `api.php` para todas as ações novas | `test_endpoints_php` (sem token → 403) | — |
+
+## 8. Verificação de execução (rodada 5)
+
+Achado do experimento de adulteração de 1 byte (`scripts/avaliacao_integridade.py`, resultados em
+`docs/avaliacao/INTEGRIDADE.md`, dados sintéticos).
+
+| ID | Ameaça | Como foi reproduzida antes | Correção | Teste(s) | Risco residual |
+|---|---|---|---|---|---|
+| I1 | Edição só do `manifesto.json` (contagens ou estratos) passava em "Verificar" e a interface exibia os números alterados | `contagens.corpus` + 1 no manifesto → `verificar_execucao` devolvia `ok: true` | `_conferir_saidas` compara `contagens` com `contagens.json` e `estratos` com os recalculados de `corpus.csv` (ambos já conferidos por SHA-256) | `test_edicao_so_do_manifesto_e_detectada` (falha sem a correção) | Como em Z6: sem assinatura, quem reescreve de forma coerente saídas, `saidas_sha256` e manifesto não é detectado. Para autenticidade, publique o SHA-256 do `manifesto.json` fora da pasta (artigo, tag, repositório de dados) |

@@ -198,3 +198,22 @@ def test_execucao_concluida_nunca_e_sobrescrita(projeto_sint, tmp_path):
     p.remover_arquivo(p.arquivos()[0]["id"])
     assert p.manifesto(r["id"])["saidas_sha256"] == antes
     assert p.verificar_execucao(r["id"])["ok"]
+
+
+def test_edicao_so_do_manifesto_e_detectada(projeto_sint):
+    """Contagens e estratos exibidos vêm do manifesto: alterá-los sem tocar nas saídas é detectado
+    (achado do experimento de adulteração, scripts/avaliacao_integridade.py; docs/SEGURANCA.md I1)."""
+    import json
+    p = projeto_sint
+    r = p.executar(Config.original(), **RAPIDO)
+    m = pathlib.Path(r["pasta"]) / "manifesto.json"
+    original = m.read_text(encoding="utf-8")
+    for alterar, trecho in ((lambda d: d["contagens"].update(corpus=d["contagens"]["corpus"] + 1), "contagens"),
+                            (lambda d: d["estratos"].update({"Núcleo A": d["estratos"]["Núcleo A"] + 1}), "estratos")):
+        d = json.loads(original)
+        alterar(d)
+        m.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
+        v = p.verificar_execucao(r["id"])
+        assert not v["ok"] and any(trecho in x for x in v["problemas"]), v["problemas"]
+    m.write_text(original, encoding="utf-8")
+    assert p.verificar_execucao(r["id"])["ok"]

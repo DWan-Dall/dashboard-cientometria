@@ -581,6 +581,19 @@ class Projeto:
                     corpus[col] = pd.to_numeric(corpus[col], errors="coerce")
             if M.hash_tabela(corpus) != man["hash_corpus"]:
                 problemas.append("hash do corpus recalculado difere do manifesto")
+            # contagens e estratos exibidos vêm do manifesto: conferi-los com os arquivos de saída
+            # (cujo SHA-256 já foi conferido acima) detecta a edição só do manifesto.
+            if "fascia" in corpus and isinstance(man.get("estratos"), dict):
+                atuais = {k: int((corpus["fascia"] == k).sum()) for k in man["estratos"]}
+                if atuais != man["estratos"]:
+                    problemas.append("estratos do manifesto diferem dos recalculados de corpus.csv")
+        cj = pasta / "contagens.json"
+        if cj.exists() and isinstance(man.get("contagens"), dict):
+            try:
+                if json.loads(cj.read_text(encoding="utf-8")) != man["contagens"]:
+                    problemas.append("contagens do manifesto diferem de contagens.json")
+            except (OSError, ValueError):
+                problemas.append("contagens.json ilegível")
         return problemas
 
     def _entradas_da_execucao(self, man: dict) -> list:
