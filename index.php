@@ -52,8 +52,9 @@
              border-radius:10px; padding:8px 10px; min-width:220px; max-height:340px; overflow:auto; box-shadow:var(--sombra); }
   .colmenu label { display:block; padding:3px 0; color:var(--text); white-space:nowrap; }
   .colmenu .btn { margin-top:6px; }
-  .acoes-exec { min-width:7.5em; }
-  .versao-exec { white-space:nowrap; }
+  #tbExec th { white-space:normal; }
+  #tbExec .nw { white-space:nowrap; }
+  #tbExec td .small, #tbExec td .tag { overflow-wrap:anywhere; }
   #filtroEstrato { gap:6px; margin:6px 0 10px; }
   #filtroEstrato .btn.ativo { background:var(--accent); color:var(--btn-texto); border-color:var(--accent); }
   .mais { display:inline-block; position:relative; }
@@ -587,7 +588,7 @@ const ACOES_EXECUCAO = [
 const dataCurta = d => String(d || '').replace('T', ' ').replace(/:\d\d(\.\d+)?([+-]\d\d:\d\d|Z)?$/, '');
 function renderExecucoes(ex) {
   $('tbExec').innerHTML = ex.length ? `<table><thead><tr><th>id</th><th>data (UTC)</th><th>rótulo</th><th>modo / versão</th><th>únicos</th><th>corpus</th><th>A/B/P/D</th><th></th></tr></thead><tbody>${
-    ex.slice().reverse().map(e => `<tr><td><code>${esc(e.id)}</code></td><td>${esc(dataCurta(e.data_hora_utc))}</td><td>${esc(e.rotulo)}${e.importada ? `<br><span class="tag">importada de ${esc(e.projeto_origem || '?')}</span>` : ''}${e.origem_execucao ? `<br><span class="tag">reexecução de ${esc(e.origem_execucao)}</span>` : ''}</td><td>${esc(e.modo)}${e.personalizada ? ' *' : ''}<br><span class="small versao-exec">${esc(e.versao_metodo)}</span></td>
+    ex.slice().reverse().map(e => `<tr><td><code>${esc(e.id)}</code></td><td>${dataCurta(e.data_hora_utc).split(' ').map(x => `<span class="nw">${esc(x)}</span>`).join(' ')}</td><td>${esc(e.rotulo)}${e.importada ? `<br><span class="tag">importada de ${esc(e.projeto_origem || '?')}</span>` : ''}${e.origem_execucao ? `<br><span class="tag">reexecução de ${esc(e.origem_execucao)}</span>` : ''}</td><td>${esc(e.modo)}${e.personalizada ? ' *' : ''}<br><span class="small">${esc(e.versao_metodo)}</span></td>
       <td>${fmt(e.contagens.unicos)}</td><td>${fmt(e.contagens.corpus)}</td><td>${Object.values(e.estratos).join(' / ')}</td>
       <td class="acoes-exec"><button class="btn sec" data-acao="abrirExecucao" data-arg="${esc(e.id)}">abrir</button>
         <details class="mais"><summary class="btn sec" title="Mais ações">mais ▾</summary><div class="colmenu">${ACOES_EXECUCAO
