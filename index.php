@@ -20,7 +20,7 @@
   nav button.ativo { background:var(--realce); color:var(--accent); }
   nav button:disabled { color:var(--desab); cursor:not-allowed; }
   nav a { display:block; color:var(--muted); font-size:12px; margin:18px 10px 0; }
-  main { padding:20px 24px 80px; max-width:1300px; }
+  main { padding:20px 24px 80px; max-width:1300px; min-width:0; }
   .card { background:var(--card-a); border:1px solid var(--borda2); border-radius:14px; padding:16px; margin-bottom:16px; }
   h2 { margin:0 0 12px; font-size:20px; } h3 { margin:14px 0 8px; font-size:15px; }
   p, .small { color:var(--muted); font-size:13px; }

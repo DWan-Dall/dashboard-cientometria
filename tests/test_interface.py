@@ -359,3 +359,21 @@ def test_termos_do_projeto_vem_da_receita_e_voltar_da_triagem_rapida(base, pagin
     pg.click("a.voltar")
     expect(pg.locator("nav h1")).to_be_visible()
     assert pg.erros == []
+
+
+def test_tabela_larga_nao_alarga_a_pagina_em_janela_estreita(base, navegador):
+    """Só exibição: numa janela estreita, uma tabela com muitas colunas rola dentro do próprio quadro e
+    não alarga a página; as caixas de termos da triagem continuam dentro da tela (quebram linha)."""
+    ctx = navegador.new_context(viewport={"width": 800, "height": 900})
+    pg = ctx.new_page()
+    pg.goto(base + "/")
+    pg.evaluate("""() => {
+        document.querySelectorAll('.secao').forEach(s => s.classList.remove('ativa'));
+        document.getElementById('s-triagem').classList.add('ativa');
+        document.querySelector('#s-triagem details').open = true;
+        document.getElementById('triagemOut').innerHTML = tabela([Object.fromEntries(
+            Array.from({length: 14}, (_, i) => ['coluna_' + i, 'texto_longo_sem_espacos_'.repeat(2) + i]))]); }""")
+    assert pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth")
+    assert pg.evaluate("() => document.getElementById('tmTema').getBoundingClientRect().right <= innerWidth")
+    assert pg.evaluate("() => { const t = document.querySelector('#triagemOut .tabela'); return t.scrollWidth > t.clientWidth; }")
+    ctx.close()
