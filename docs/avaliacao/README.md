@@ -50,3 +50,14 @@ formato de `tests/conjunto_controlado.py` (arquivo, linha, obra, categoria) — 
 - Reprodutibilidade: "contagens, ranking e hash do corpus idênticos entre execuções independentes; artefatos
   que embutem o ID da execução (figuras, PDF, procedência) diferem por construção".
 - Não ajustar parâmetros a partir destes resultados: divergência é achado (AUDITORIA), não meta.
+
+## Experimento de adulteração
+
+```bash
+python scripts/avaliacao_integridade.py --saida docs/avaliacao
+```
+
+Altera 1 byte de cada tipo de arquivo de uma execução sintética (entrada importada, `corpus.csv`,
+`contagens.json`, gráfico PNG, `manifesto.json`, `corpus.csv` dentro do pacote ZIP com e sem inventário
+recalculado) e registra se `verificar_execucao`, `verificar_integridade`, `pacote.inspecionar` ou a
+restauração detectam a alteração. Resultado em `INTEGRIDADE.md` / `integridade.json`.

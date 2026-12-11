@@ -1,0 +1,77 @@
+{
+  "origem": "sintético (tests/sinteticos.py, n=300, seed=7), modo original",
+  "casos": [
+    {
+      "caso": "controle (sem alteração)",
+      "alvo": "—",
+      "esperado": "nenhum problema",
+      "detectado": false,
+      "problemas": []
+    },
+    {
+      "caso": "1 byte na exportação importada",
+      "alvo": "arquivos/<1ª exportação>",
+      "esperado": "SHA-256 da entrada",
+      "detectado": true,
+      "problemas": [
+        "entrada scopus-port.csv: SHA-256 no projeto difere do registrado",
+        "scopus-port.csv: SHA-256 diferente do registrado"
+      ]
+    },
+    {
+      "caso": "1 byte em corpus.csv",
+      "alvo": "corpus.csv",
+      "esperado": "saidas_sha256 + hash do corpus recalculado",
+      "detectado": true,
+      "problemas": [
+        "saída alterada, ausente ou acrescentada: corpus.csv"
+      ]
+    },
+    {
+      "caso": "1 byte em contagens.json",
+      "alvo": "contagens.json",
+      "esperado": "saidas_sha256",
+      "detectado": true,
+      "problemas": [
+        "saída alterada, ausente ou acrescentada: contagens.json",
+        "contagens do manifesto diferem de contagens.json"
+      ]
+    },
+    {
+      "caso": "1 byte em graficos/01-fluxo.png",
+      "alvo": "graficos/01-fluxo.png",
+      "esperado": "saidas_sha256",
+      "detectado": true,
+      "problemas": [
+        "saída alterada, ausente ou acrescentada: graficos/01-fluxo.png"
+      ]
+    },
+    {
+      "caso": "contagem alterada no manifesto.json",
+      "alvo": "manifesto.json",
+      "esperado": "integridade do próprio manifesto",
+      "detectado": true,
+      "problemas": [
+        "contagens do manifesto diferem de contagens.json"
+      ]
+    },
+    {
+      "caso": "1 byte no corpus.csv do pacote ZIP (sem recálculo)",
+      "alvo": "corpus.csv",
+      "esperado": "inventário do pacote (inspeção antes da extração)",
+      "detectado": true,
+      "problemas": [
+        "SHA-256 diferente do manifesto (arquivo alterado): execucao/20261211T202121Z_77f4e0bb295d/corpus.csv"
+      ]
+    },
+    {
+      "caso": "1 byte no corpus.csv do pacote ZIP (inventário recalculado)",
+      "alvo": "corpus.csv",
+      "esperado": "manifesto da execução, na restauração",
+      "detectado": true,
+      "problemas": [
+        "restauração recusada: resultados não conferem com o manifesto da execução: saída alterada, ausente ou acrescentada: corpus.csv; hash do corpus recalculado difere do manifesto"
+      ]
+    }
+  ]
+}
